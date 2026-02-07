@@ -72,6 +72,11 @@ shared/
 - 2026-02-07: Implemented full bill CRUD with add/edit/delete modals
 - 2026-02-07: Added Safe-to-Spend auto-calculation
 - 2026-02-07: Made buffer slider and account balances editable and persistent
+- 2026-02-07: Added swipeable bill cards (swipe left to reveal Mark as Paid)
+- 2026-02-07: Made Bill Radar cards clickable with detail/edit/delete dialog
+- 2026-02-07: Added Safe-to-Spend breakdown dialog (tap card to view logic)
+- 2026-02-07: Changed home background to diagonal green-white-pink gradient
+- 2026-02-07: Updated default account balance to $2,240, bills adjusted for $300 Safe-to-Spend
 - 2026-02-07: Updated all screens to use live data from context
 
 ## Color Scheme

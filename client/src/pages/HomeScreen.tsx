@@ -65,10 +65,11 @@ function getBillIconSmall(iconType?: string) {
 }
 
 export function HomeScreen() {
-  const { safeToSpend, settings, upcomingBills, loading, updateBill, deleteBill, markBillPaid } = useAppData();
+  const { safeToSpend, settings, bills, upcomingBills, loading, updateBill, deleteBill, markBillPaid } = useAppData();
   const [activeCard, setActiveCard] = useState(0);
   const [selectedBill, setSelectedBill] = useState<Bill | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [breakdownOpen, setBreakdownOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [formName, setFormName] = useState("");
   const [formAmount, setFormAmount] = useState("");
@@ -173,11 +174,14 @@ export function HomeScreen() {
       <section className="px-6 pt-4">
         <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-3">
           {cards.map((card, index) => (
-            <div
+            <button
               key={index}
-              className="min-w-[280px] snap-center rounded-2xl p-5 flex-shrink-0 bg-white"
+              className="min-w-[280px] snap-center rounded-2xl p-5 flex-shrink-0 bg-white text-left transition-transform active:scale-[0.98]"
               data-testid={`card-spend-${index}`}
-              onClick={() => setActiveCard(index)}
+              onClick={() => {
+                setActiveCard(index);
+                if (index === 0) setBreakdownOpen(true);
+              }}
             >
               <div className="flex items-center gap-2 mb-2">
                 {card.hasCheck && (
@@ -190,7 +194,10 @@ export function HomeScreen() {
               <p className="text-neutral-950 text-4xl font-bold" data-testid={`text-amount-${index}`}>
                 {card.amount}
               </p>
-            </div>
+              {index === 0 && (
+                <p className="text-xs text-[#6B46C1] mt-2 font-medium">Tap to see breakdown</p>
+              )}
+            </button>
           ))}
         </div>
 
@@ -379,6 +386,94 @@ export function HomeScreen() {
               </div>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={breakdownOpen} onOpenChange={setBreakdownOpen}>
+        <DialogContent className="max-w-[360px] rounded-2xl">
+          <DialogHeader>
+            <DialogTitle data-testid="text-breakdown-title">Safe-to-Spend Breakdown</DialogTitle>
+          </DialogHeader>
+          <div className="pt-2 space-y-4">
+            <div className="rounded-xl bg-[#f3e8ff] p-4 text-center">
+              <p className="text-sm text-[#6B46C1] font-medium mb-1">Safe-to-Spend</p>
+              <p className="text-3xl font-bold text-[#6B46C1]" data-testid="text-breakdown-total">
+                ${Math.round(safeToSpend).toLocaleString()}
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-neutral-600">Account Balance</span>
+                <span className="text-sm font-semibold text-neutral-950">
+                  ${settings.accountBalance.toLocaleString()}
+                </span>
+              </div>
+
+              <div className="border-t border-neutral-100 pt-3">
+                <p className="text-xs font-medium text-neutral-500 uppercase tracking-wide mb-2">Unpaid Bills (next 30 days)</p>
+                {(() => {
+                  const today = new Date();
+                  today.setHours(0, 0, 0, 0);
+                  const thirtyDays = new Date(today.getTime() + 30 * 86400000);
+                  const unpaidBills = bills.filter((b) => {
+                    const due = new Date(b.dueDate);
+                    return !b.isPaid && due <= thirtyDays;
+                  });
+                  const totalBills = unpaidBills.reduce((s, b) => s + b.amount, 0);
+
+                  return (
+                    <>
+                      {unpaidBills.length === 0 ? (
+                        <p className="text-sm text-neutral-400 italic">No upcoming bills</p>
+                      ) : (
+                        unpaidBills.map((bill) => (
+                          <div key={bill.id} className="flex items-center justify-between py-1">
+                            <div className="flex items-center gap-2">
+                              <div className={`w-6 h-6 rounded-md flex items-center justify-center ${bill.iconType === 'netflix' ? 'bg-[#fb2c36]' : 'bg-[#e9d4ff]'}`}>
+                                {getBillIconSmall(bill.iconType)}
+                              </div>
+                              <span className="text-sm text-neutral-700">{bill.name}</span>
+                            </div>
+                            <span className="text-sm font-medium text-red-500">
+                              -${bill.amount.toLocaleString()}
+                            </span>
+                          </div>
+                        ))
+                      )}
+                      <div className="flex items-center justify-between pt-2 border-t border-neutral-100">
+                        <span className="text-sm text-neutral-600 font-medium">Total Bills</span>
+                        <span className="text-sm font-semibold text-red-500">
+                          -${totalBills.toLocaleString()}
+                        </span>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-neutral-100">
+                <span className="text-sm text-neutral-600">Buffer Amount</span>
+                <span className="text-sm font-semibold text-amber-600">
+                  -${settings.bufferAmount.toLocaleString()}
+                </span>
+              </div>
+
+              <div className="rounded-xl bg-neutral-50 p-3 mt-2">
+                <p className="text-xs text-neutral-500 leading-relaxed">
+                  Safe-to-Spend = Account Balance - Upcoming Bills - Buffer
+                </p>
+                <p className="text-xs text-neutral-500 mt-1 font-mono">
+                  ${settings.accountBalance.toLocaleString()} - ${(() => {
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const thirtyDays = new Date(today.getTime() + 30 * 86400000);
+                    return bills.filter(b => !b.isPaid && new Date(b.dueDate) <= thirtyDays).reduce((s, b) => s + b.amount, 0).toLocaleString();
+                  })()} - ${settings.bufferAmount} = ${Math.round(safeToSpend).toLocaleString()}
+                </p>
+              </div>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
 

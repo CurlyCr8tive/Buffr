@@ -30,7 +30,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [bills, setBills] = useState<Bill[]>([]);
   const [settings, setSettings] = useState<AppSettings>({
     bufferAmount: 200,
-    accountBalance: 1200,
+    accountBalance: 2240,
     cardBalance: 4500,
     reminderIntensity: 'gentle',
   });

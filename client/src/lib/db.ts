@@ -18,7 +18,7 @@ export interface AppSettings {
 }
 
 const DB_NAME = 'buffr-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -40,7 +40,7 @@ function getDB() {
 
 const DEFAULT_SETTINGS: AppSettings = {
   bufferAmount: 200,
-  accountBalance: 1200,
+  accountBalance: 2240,
   cardBalance: 4500,
   reminderIntensity: 'gentle',
 };
@@ -49,7 +49,7 @@ const DEFAULT_BILLS: Bill[] = [
   {
     id: '1',
     name: 'Rent',
-    amount: 1200,
+    amount: 1500,
     dueDate: new Date(Date.now() + 3 * 86400000).toISOString().split('T')[0],
     isPaid: false,
     category: 'housing',
@@ -58,7 +58,7 @@ const DEFAULT_BILLS: Bill[] = [
   {
     id: '2',
     name: 'Utilities',
-    amount: 7.55,
+    amount: 200,
     dueDate: new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0],
     isPaid: false,
     category: 'utilities',
@@ -67,7 +67,7 @@ const DEFAULT_BILLS: Bill[] = [
   {
     id: '3',
     name: 'Credit Card',
-    amount: 15.99,
+    amount: 24.01,
     dueDate: new Date(Date.now() - 1 * 86400000).toISOString().split('T')[0],
     isPaid: false,
     category: 'finance',

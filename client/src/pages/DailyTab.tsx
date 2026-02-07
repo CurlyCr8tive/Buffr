@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Star, Trophy, Flame, Shield, Rocket, Home, DollarSign, Zap, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,11 @@ import { BottomNav } from "@/components/BottomNav";
 import { useAppData } from "@/lib/AppDataContext";
 
 export function DailyTab() {
-  const { safeToSpend, criticalBills, markBillPaid, settings, loading } = useAppData();
+  const { safeToSpend, criticalBills, markBillPaid, settings, loading, doCheckIn } = useAppData();
+
+  useEffect(() => {
+    doCheckIn();
+  }, [doCheckIn]);
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
 
   const moods = [
@@ -173,11 +177,11 @@ export function DailyTab() {
                   <span className="text-white font-medium text-sm">Check-in Streak</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <span className="text-white font-bold text-2xl">5 days</span>
+                  <span className="text-white font-bold text-2xl">{settings.checkInStreak} days</span>
                   <Flame size={16} color="#f97316" />
                 </div>
               </div>
-              <Progress value={71} className="h-2 bg-white/20 [&>div]:bg-[#6B46C1]" />
+              <Progress value={Math.min(settings.checkInStreak * 14.3, 100)} className="h-2 bg-white/20 [&>div]:bg-[#6B46C1]" />
               <p className="text-white/60 text-xs mt-2">
                 2 more days to unlock Shield Status! <Shield size={12} className="inline" color="#8b5cf6" />
               </p>

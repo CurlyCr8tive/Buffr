@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { Link } from "wouter";
 import { Check, ChevronRight, Home, Zap, CreditCard, DollarSign, Calendar, Pencil, Trash2, ShieldCheck, User } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
@@ -65,7 +65,11 @@ function getBillIconSmall(iconType?: string) {
 }
 
 export function HomeScreen() {
-  const { safeToSpend, settings, bills, upcomingBills, loading, updateBill, deleteBill, markBillPaid } = useAppData();
+  const { safeToSpend, settings, bills, upcomingBills, loading, updateBill, deleteBill, markBillPaid, doCheckIn } = useAppData();
+
+  useEffect(() => {
+    doCheckIn();
+  }, [doCheckIn]);
   const [activeCard, setActiveCard] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const handleScroll = useCallback(() => {
@@ -165,11 +169,11 @@ export function HomeScreen() {
     <div
       className="flex flex-col min-h-screen pb-20"
       style={{
-        background: "linear-gradient(135deg, #a8d8b9 0%, #d4e8dc 25%, #f5f5f5 50%, #f5e6f0 75%, #d4a0c0 100%)",
+        background: "linear-gradient(135deg, var(--theme-bg-start) 0%, var(--theme-bg-mid) 50%, var(--theme-bg-end) 100%)",
       }}
     >
       <header className="flex items-center justify-between px-6 pt-4 pb-2">
-        <h1 className="text-2xl font-bold text-white" data-testid="text-app-title">
+        <h1 className="text-2xl font-bold text-neutral-800" data-testid="text-app-title">
           Buffr
         </h1>
         <Link href="/profile">

@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import { AppDataProvider } from "@/lib/AppDataContext";
+import { ThemeApplier } from "@/components/ThemeApplier";
+import { UnlockCelebration } from "@/components/UnlockCelebration";
 
 import { HomeScreen } from "@/pages/HomeScreen";
 import { BillsScreen } from "@/pages/BillsScreen";
@@ -32,6 +34,8 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <AppDataProvider>
+          <ThemeApplier />
+          <UnlockCelebration />
           <Toaster />
           <Router />
         </AppDataProvider>

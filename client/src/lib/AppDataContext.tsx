@@ -2,12 +2,15 @@ import { createContext, useContext, useState, useEffect, useCallback, type React
 import {
   type Bill,
   type AppSettings,
+  type ThemeId,
   loadBills,
   loadSettings,
   saveBill,
   deleteBill as dbDeleteBill,
   saveSettings,
   calculateSafeToSpend,
+  checkUnlockConditions,
+  recordCheckIn,
 } from './db';
 
 interface AppData {
@@ -17,11 +20,15 @@ interface AppData {
   upcomingBills: Bill[];
   criticalBills: Bill[];
   loading: boolean;
+  pendingUnlock: 'avatar' | 'fullEdit' | null;
+  dismissUnlock: () => void;
   addBill: (bill: Omit<Bill, 'id'>) => Promise<void>;
   updateBill: (bill: Bill) => Promise<void>;
   deleteBill: (id: string) => Promise<void>;
   markBillPaid: (id: string) => Promise<void>;
   updateSettings: (partial: Partial<AppSettings>) => Promise<void>;
+  setTheme: (theme: ThemeId) => Promise<void>;
+  doCheckIn: () => Promise<void>;
 }
 
 const AppDataContext = createContext<AppData | null>(null);
@@ -33,8 +40,19 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     accountBalance: 2240,
     cardBalance: 4500,
     reminderIntensity: 'gentle',
+    theme: 'forest',
+    checkInStreak: 0,
+    lastCheckInDate: null,
+    onTimePayments: 0,
+    totalBillsPaid: 0,
+    avatarUnlocked: false,
+    fullEditUnlocked: false,
+    seenAvatarUnlock: false,
+    seenFullEditUnlock: false,
+    primaryCardLinked: false,
   });
   const [loading, setLoading] = useState(true);
+  const [pendingUnlock, setPendingUnlock] = useState<'avatar' | 'fullEdit' | null>(null);
 
   useEffect(() => {
     async function init() {
@@ -48,6 +66,34 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     }
     init();
   }, []);
+
+  const checkAndTriggerUnlocks = useCallback((newSettings: AppSettings) => {
+    const { avatarShouldUnlock, fullEditShouldUnlock } = checkUnlockConditions(newSettings);
+    if (avatarShouldUnlock && !newSettings.seenAvatarUnlock) {
+      newSettings = { ...newSettings, avatarUnlocked: true };
+      setPendingUnlock('avatar');
+    } else if (fullEditShouldUnlock && !newSettings.seenFullEditUnlock) {
+      newSettings = { ...newSettings, fullEditUnlocked: true };
+      setPendingUnlock('fullEdit');
+    }
+    return newSettings;
+  }, []);
+
+  const dismissUnlock = useCallback(async () => {
+    const current = pendingUnlock;
+    setPendingUnlock(null);
+    if (current) {
+      setSettings(prev => {
+        const next = {
+          ...prev,
+          ...(current === 'avatar' ? { seenAvatarUnlock: true, avatarUnlocked: true } : {}),
+          ...(current === 'fullEdit' ? { seenFullEditUnlock: true, fullEditUnlocked: true } : {}),
+        };
+        saveSettings(next);
+        return next;
+      });
+    }
+  }, [pendingUnlock]);
 
   const safeToSpend = calculateSafeToSpend(
     settings.accountBalance,
@@ -93,15 +139,46 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       if (bill) saveBill(bill);
       return updated;
     });
-  }, []);
+
+    setSettings(prev => {
+      const bill = bills.find(b => b.id === id);
+      const isOnTime = bill ? new Date(bill.dueDate) >= today : false;
+      let next = {
+        ...prev,
+        totalBillsPaid: prev.totalBillsPaid + 1,
+        onTimePayments: isOnTime ? prev.onTimePayments + 1 : prev.onTimePayments,
+      };
+      next = checkAndTriggerUnlocks(next);
+      saveSettings(next);
+      return next;
+    });
+  }, [bills, today, checkAndTriggerUnlocks]);
 
   const updateSettingsFn = useCallback(async (partial: Partial<AppSettings>) => {
     setSettings((prev) => {
-      const next = { ...prev, ...partial };
+      let next = { ...prev, ...partial };
+      next = checkAndTriggerUnlocks(next);
+      saveSettings(next);
+      return next;
+    });
+  }, [checkAndTriggerUnlocks]);
+
+  const setTheme = useCallback(async (theme: ThemeId) => {
+    setSettings(prev => {
+      const next = { ...prev, theme };
       saveSettings(next);
       return next;
     });
   }, []);
+
+  const doCheckIn = useCallback(async () => {
+    setSettings(prev => {
+      let next = recordCheckIn(prev);
+      next = checkAndTriggerUnlocks(next);
+      saveSettings(next);
+      return next;
+    });
+  }, [checkAndTriggerUnlocks]);
 
   return (
     <AppDataContext.Provider
@@ -112,11 +189,15 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         upcomingBills,
         criticalBills,
         loading,
+        pendingUnlock,
+        dismissUnlock,
         addBill,
         updateBill,
         deleteBill: deleteBillFn,
         markBillPaid,
         updateSettings: updateSettingsFn,
+        setTheme,
+        doCheckIn,
       }}
     >
       {children}

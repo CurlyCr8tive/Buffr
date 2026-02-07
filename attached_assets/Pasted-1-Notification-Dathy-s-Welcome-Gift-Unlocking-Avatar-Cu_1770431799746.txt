@@ -1,0 +1,50 @@
+1. Notification: "Dathy's Welcome Gift!" (Unlocking Avatar Customization)
+This notification triggers after Alex hits their first minor milestone, like a 3-day app check-in streak or connecting their Primary Card.
+
+Timing: Pops up after Alex completes the milestone and opens the app on the next day.
+
+Purpose: To signal that Dathy is now ready for personal styling.
+
+Tone: Warm, encouraging, and exciting.
+
+Design Elements:
+Full-screen Overlay: A soft, semi-transparent overlay that pauses the app.
+
+Dathy Front & Center: Dathy (the avatar) is prominently displayed, perhaps "waving" or "presenting" a gift box.
+
+Headline: "Dathy's Welcome Gift!" or "Time to Personalize Your Pal!"
+
+Body Text: "You've been so consistent! As a thank you, Dathy is ready for a personal touch. Tap below to choose an outfit, hairstyle, and even add some flair to their Den!"
+
+Call to Action (CTA): A clear, vibrant button: "Style Dathy Now!"
+
+Optional: A small "Maybe Later" text link.
+
+Here is what the notification for unlocking avatar customization could look like:
+
+
+
+
+2. Notification: "Your Space, Your Way!" (Unlocking Full Edit Mode)
+This notification triggers for a more significant milestone, like achieving a $500 Buffer Goal or successfully paying 5 bills on time. This grants Alex the ultimate control over their app's layout.
+
+Timing: Appears after the user successfully completes the advanced financial milestone.
+
+Purpose: To celebrate the user's financial progress and empower them with full layout control.
+
+Tone: Celebratory, empowering, and acknowledging their mastery.
+
+Design Elements:
+Full-screen Overlay: Similar to the first, maintaining visual consistency.
+
+Dathy Presenting: Dathy holds or points to a "Magic Brush" or a blueprint, symbolizing the new design tools. The Den might look a bit more "advanced" or customizable in the background.
+
+Headline: "Your Space, Your Way!" or "Master of Your Money, Master of Your App!"
+
+Body Text: "Incredible work! You've shown amazing consistency with your finances. As a reward, you've unlocked 'Full Edit Mode' – customize your dashboard layout, move widgets, and truly make Buffr your own!"
+
+Call to Action (CTA): A prominent button: "Start Designing!"
+
+Optional: A small "Maybe Later" text link.
+
+Here is what the notification for unlocking full edit mode could look like:

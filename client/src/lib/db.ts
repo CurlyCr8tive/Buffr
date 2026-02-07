@@ -11,17 +11,29 @@ export interface Bill {
   paymentMethod?: 'account' | 'credit-card';
 }
 
+export type ThemeId = 'forest' | 'sunset' | 'ocean';
+
 export interface AppSettings {
   bufferAmount: number;
   accountBalance: number;
   cardBalance: number;
   reminderIntensity: 'gentle' | 'persistent';
+  theme: ThemeId;
+  checkInStreak: number;
+  lastCheckInDate: string | null;
+  onTimePayments: number;
+  totalBillsPaid: number;
+  avatarUnlocked: boolean;
+  fullEditUnlocked: boolean;
+  seenAvatarUnlock: boolean;
+  seenFullEditUnlock: boolean;
+  primaryCardLinked: boolean;
 }
 
 const DB_NAME = 'buffr-db';
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 const DATA_VERSION_KEY = 'data_v';
-const CURRENT_DATA_VERSION = 5;
+const CURRENT_DATA_VERSION = 6;
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -64,6 +76,16 @@ const DEFAULT_SETTINGS: AppSettings = {
   accountBalance: 2240,
   cardBalance: 4500,
   reminderIntensity: 'gentle',
+  theme: 'forest',
+  checkInStreak: 0,
+  lastCheckInDate: null,
+  onTimePayments: 0,
+  totalBillsPaid: 0,
+  avatarUnlocked: false,
+  fullEditUnlocked: false,
+  seenAvatarUnlock: false,
+  seenFullEditUnlock: false,
+  primaryCardLinked: false,
 };
 
 const DEFAULT_BILLS: Bill[] = [
@@ -121,7 +143,7 @@ export async function loadSettings(): Promise<AppSettings> {
   await ensureDataVersion();
   const db = await getDB();
   const stored = await db.get('settings', 'current');
-  if (stored) return stored as AppSettings;
+  if (stored) return { ...DEFAULT_SETTINGS, ...stored } as AppSettings;
   await db.put('settings', DEFAULT_SETTINGS, 'current');
   return DEFAULT_SETTINGS;
 }
@@ -170,4 +192,31 @@ export function calculateSafeToSpend(
     .reduce((sum, bill) => sum + bill.amount, 0);
 
   return accountBalance - unpaidTotal - bufferAmount;
+}
+
+export function checkUnlockConditions(settings: AppSettings): {
+  avatarShouldUnlock: boolean;
+  fullEditShouldUnlock: boolean;
+} {
+  const avatarShouldUnlock = !settings.avatarUnlocked && (
+    settings.checkInStreak >= 3 || settings.primaryCardLinked
+  );
+  const fullEditShouldUnlock = !settings.fullEditUnlocked && (
+    settings.bufferAmount >= 500 || settings.onTimePayments >= 5
+  );
+  return { avatarShouldUnlock, fullEditShouldUnlock };
+}
+
+export function recordCheckIn(settings: AppSettings): AppSettings {
+  const today = new Date().toISOString().split('T')[0];
+  if (settings.lastCheckInDate === today) return settings;
+
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+  const isConsecutive = settings.lastCheckInDate === yesterday;
+
+  return {
+    ...settings,
+    checkInStreak: isConsecutive ? settings.checkInStreak + 1 : 1,
+    lastCheckInDate: today,
+  };
 }

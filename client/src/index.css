@@ -9,6 +9,47 @@
 
 :root {
   --animate-spin: spin 1s linear infinite;
+  --theme-primary: #6B46C1;
+  --theme-primary-light: #8b5cf6;
+  --theme-gradient-start: #667eea;
+  --theme-gradient-end: #764ba2;
+  --theme-accent: #10B981;
+  --theme-bg-start: #e8f5e9;
+  --theme-bg-mid: #ffffff;
+  --theme-bg-end: #fce4ec;
+}
+
+[data-theme="forest"] {
+  --theme-primary: #2d8a4e;
+  --theme-primary-light: #4ade80;
+  --theme-gradient-start: #134e2a;
+  --theme-gradient-end: #0d3320;
+  --theme-accent: #10B981;
+  --theme-bg-start: #dcfce7;
+  --theme-bg-mid: #f0fdf4;
+  --theme-bg-end: #bbf7d0;
+}
+
+[data-theme="sunset"] {
+  --theme-primary: #ea580c;
+  --theme-primary-light: #fb923c;
+  --theme-gradient-start: #7c2d12;
+  --theme-gradient-end: #431407;
+  --theme-accent: #f59e0b;
+  --theme-bg-start: #fff7ed;
+  --theme-bg-mid: #fef3c7;
+  --theme-bg-end: #fecaca;
+}
+
+[data-theme="ocean"] {
+  --theme-primary: #0369a1;
+  --theme-primary-light: #38bdf8;
+  --theme-gradient-start: #0c4a6e;
+  --theme-gradient-end: #1e1b4b;
+  --theme-accent: #06b6d4;
+  --theme-bg-start: #e0f2fe;
+  --theme-bg-mid: #f0f9ff;
+  --theme-bg-end: #dbeafe;
 }
 
 .animate-fade-in {

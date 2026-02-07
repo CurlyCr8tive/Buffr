@@ -139,12 +139,12 @@ export function ProfilePage() {
 
           <div>
             <p className="text-xs text-gray-500 mb-2">App Theme</p>
-            <div className="flex gap-2 mb-4">
+            <div className="flex gap-2 mb-4 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-hide">
               {themes.map((theme) => (
                 <button
                   key={theme.id}
                   onClick={() => setTheme(theme.id)}
-                  className={`flex-1 py-2.5 px-3 rounded-xl text-sm font-medium text-white transition-all ${theme.color} ${
+                  className={`shrink-0 py-2.5 px-4 rounded-xl text-sm font-medium text-white transition-all ${theme.color} ${
                     settings.theme === theme.id
                       ? "ring-2 ring-offset-2 ring-gray-400 shadow-md scale-[1.02]"
                       : "opacity-60"

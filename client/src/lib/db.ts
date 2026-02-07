@@ -20,13 +20,15 @@ export interface AppSettings {
 
 const DB_NAME = 'buffr-db';
 const DB_VERSION = 5;
+const DATA_VERSION_KEY = 'data_v';
+const CURRENT_DATA_VERSION = 5;
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
 function getDB() {
   if (!dbPromise) {
     dbPromise = openDB(DB_NAME, DB_VERSION, {
-      upgrade(db, oldVersion) {
+      upgrade(db) {
         if (db.objectStoreNames.contains('bills')) {
           db.deleteObjectStore('bills');
         }
@@ -39,6 +41,22 @@ function getDB() {
     });
   }
   return dbPromise;
+}
+
+async function ensureDataVersion(): Promise<boolean> {
+  const db = await getDB();
+  const storedVersion = await db.get('settings', DATA_VERSION_KEY);
+  if (storedVersion === CURRENT_DATA_VERSION) return false;
+  const tx = db.transaction('bills', 'readwrite');
+  const store = tx.objectStore('bills');
+  await store.clear();
+  await tx.done;
+  const stx = db.transaction('settings', 'readwrite');
+  const sstore = stx.objectStore('settings');
+  await sstore.clear();
+  await sstore.put(CURRENT_DATA_VERSION, DATA_VERSION_KEY);
+  await stx.done;
+  return true;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -100,6 +118,7 @@ const DEFAULT_BILLS: Bill[] = [
 ];
 
 export async function loadSettings(): Promise<AppSettings> {
+  await ensureDataVersion();
   const db = await getDB();
   const stored = await db.get('settings', 'current');
   if (stored) return stored as AppSettings;

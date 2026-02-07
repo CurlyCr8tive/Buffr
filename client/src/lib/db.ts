@@ -8,6 +8,7 @@ export interface Bill {
   isPaid: boolean;
   category?: string;
   iconType?: string;
+  paymentMethod?: 'account' | 'credit-card';
 }
 
 export interface AppSettings {
@@ -18,7 +19,7 @@ export interface AppSettings {
 }
 
 const DB_NAME = 'buffr-db';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -63,6 +64,7 @@ const DEFAULT_BILLS: Bill[] = [
     isPaid: false,
     category: 'utilities',
     iconType: 'zap',
+    paymentMethod: 'credit-card',
   },
   {
     id: '3',
@@ -81,6 +83,17 @@ const DEFAULT_BILLS: Bill[] = [
     isPaid: false,
     category: 'entertainment',
     iconType: 'netflix',
+    paymentMethod: 'credit-card',
+  },
+  {
+    id: '5',
+    name: 'Storage',
+    amount: 80,
+    dueDate: new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0],
+    isPaid: false,
+    category: 'services',
+    iconType: 'dollar',
+    paymentMethod: 'credit-card',
   },
 ];
 

@@ -195,6 +195,9 @@ function SwipeableBillCard({
             </h3>
             <p className="text-sm text-[#354152]">
               {overdue ? "Overdue! Let's sort it." : "Upcoming bill"}
+              {bill.paymentMethod === 'credit-card' && (
+                <span className="text-xs text-[#6B46C1]"> · Via Credit Card</span>
+              )}
             </p>
           </div>
         </div>

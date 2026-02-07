@@ -295,6 +295,13 @@ export function HomeScreen() {
                   <span>Due: {new Date(selectedBill.dueDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
                 </div>
 
+                {selectedBill.paymentMethod === 'credit-card' && (
+                  <div className="flex items-center gap-2 text-sm text-[#6B46C1]">
+                    <CreditCard size={14} />
+                    <span>Paid via Credit Card</span>
+                  </div>
+                )}
+
                 <div className="flex gap-2 pt-2">
                   {!selectedBill.isPaid && (
                     <Button

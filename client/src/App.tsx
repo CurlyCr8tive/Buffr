@@ -5,14 +5,22 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 
+import { HomeScreen } from "@/pages/HomeScreen";
 import { BillsScreen } from "@/pages/BillsScreen";
+import { DailyTab } from "@/pages/DailyTab";
+import { LearnTab } from "@/pages/LearnTab";
+import { SettingsScreen } from "@/pages/SettingsScreen";
+import { ProfilePage } from "@/pages/ProfilePage";
 
 function Router() {
   return (
     <Switch>
-      {/* Add pages below */}
-      <Route path="/" component={BillsScreen} />
-      {/* Fallback to 404 */}
+      <Route path="/" component={HomeScreen} />
+      <Route path="/bills" component={BillsScreen} />
+      <Route path="/daily" component={DailyTab} />
+      <Route path="/learn" component={LearnTab} />
+      <Route path="/settings" component={SettingsScreen} />
+      <Route path="/profile" component={ProfilePage} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,0 +1,539 @@
+Build a mobile-first financial companion app for adults with ADHD called "Buffr". This app helps users manage bills and know their "Safe-to-Spend" amount without judgment or shame.
+
+🎯 Project Requirements
+Tech Stack
+
+Framework: React 18 + TypeScript + Vite
+Styling: TailwindCSS (mobile-first, responsive)
+Icons: lucide-react
+Storage: IndexedDB (local-first, no backend)
+Utilities: date-fns for date handling
+Deployment: Replit's built-in deployment
+
+Design System (From Figma Wireframes)
+Color Palette:
+cssPrimary Purple: #6B46C1 (#8b5cf6, #7c3aed)
+Primary Green: #10B981 (success)
+Warning Amber: #F59E0B (NOT red - ADHD-friendly)
+Background: Purple gradient (from #667eea to #764ba2)
+Neutrals: Gray scale (#6B7280, #F9FAFB)
+Typography:
+
+Font: System fonts (Inter, SF Pro, Roboto)
+Min body text: 16px
+Headers: Bold, clear
+Tone: Encouraging, non-judgmental
+
+Accessibility (WCAG 2.2 Level AA):
+
+Minimum touch targets: 44x44px for ALL buttons
+NO red for errors/warnings (use amber or gray)
+High contrast text
+Clear, consistent navigation
+No auto-playing content
+
+
+📱 All Screens & Features (Based on Wireframes)
+1. HOME SCREEN / DASHBOARD
+Location: Main view, accessible via bottom nav "Home" tab
+Components:
+
+Safe-to-Spend Card (Largest, most prominent)
+
+Display: Large dollar amount
+Formula: Account Balance - Bills Due in Next 30 Days - Buffer Amount
+Icon: Green checkmark if positive, amber alert if low (NOT red)
+Encouraging message when low: "Heads up! You might dip below your buffer this month."
+
+
+Quick Stats Row (2 cards side-by-side)
+
+Balance Card:
+
+Icon: Wallet icon
+Label: "Balance"
+Value: Current account balance
+
+
+Buffer Card:
+
+Icon: Dollar sign icon
+Label: "Buffer"
+Value: Buffer amount setting
+
+
+
+
+Bill Radar (Upcoming bills section)
+
+Title: "Upcoming Bills" with count badge
+Shows next 3-5 upcoming unpaid bills
+Each bill shows:
+
+Bill name (bold)
+Amount (large, purple)
+Due date (relative: "in 3 days" or "tomorrow")
+"Mark as Paid" button (green, 44px min height)
+
+
+Empty state: "No upcoming bills. You're all set! 🎉"
+
+
+
+2. BILLS SCREEN
+Location: Accessible via bottom nav "Bills" tab
+Components:
+
+Header
+
+Title: "Bills"
+"+ Add Bill" button (primary purple, top right)
+
+
+Bills List
+
+All bills sorted by due date (earliest first)
+Each bill card shows:
+
+Bill name (heading)
+Amount (large, primary purple)
+Due date (formatted: "Feb 15, 2026")
+Status badge if paid: "Paid" (green pill)
+Action buttons:
+
+Edit icon (pencil)
+Delete icon (trash)
+
+
+All buttons 44x44px minimum
+
+
+
+
+Empty State
+
+Message: "No bills yet. Add your first bill to get started!"
+"Add Bill" call-to-action button
+
+
+Add/Edit Bill Modal
+
+Overlay modal (centered on screen)
+Title: "Add Bill" or "Edit Bill"
+Close X button (top right)
+Form fields:
+
+Bill Name: Text input, placeholder "e.g., Rent, Netflix"
+Amount: Number input, placeholder "0.00"
+Due Date: Date picker input
+
+
+Buttons:
+
+"Cancel" (secondary, gray)
+"Add Bill" / "Update Bill" (primary, purple)
+
+
+Both buttons 44px min height, equal width
+
+
+
+3. SETTINGS SCREEN
+Location: Accessible via bottom nav "Settings" tab
+Components:
+
+Account Balance Card
+
+Title: "Account Balance"
+Current balance display: "$X,XXX.XX"
+Number input for new balance
+"Update" button (primary purple, 44px min height)
+Help text: "Update this manually when your balance changes"
+
+
+Buffer Amount Card
+
+Title: "Buffer Amount"
+Description: "Your safety net. This amount won't be counted in Safe-to-Spend."
+Large display: "$XXX" (current buffer)
+Range slider:
+
+Min: $0
+Max: $1,000
+Step: $50
+Visual feedback as you drag
+
+
+Labels at ends: "$0" and "$1,000"
+
+
+Reminder Intensity Card (Optional for MVP)
+
+Title: "Reminder Intensity"
+Toggle options:
+
+"Gentle" (default)
+"Persistent"
+
+
+Description of each option
+
+
+About Section
+
+Title: "About Buffr"
+Description: "Buffr is your financial safety net, designed with ADHD brains in mind. No judgment, no shame—just gentle support for managing your money."
+Version number
+
+
+
+4. BOTTOM NAVIGATION (All Screens)
+Fixed bottom bar, always visible
+Three tabs (equal width):
+
+Home Tab
+
+Icon: House/Home icon
+Label: "Home"
+Active state: Purple background, purple icon
+Inactive state: Gray icon
+
+
+Bills Tab
+
+Icon: Document/FileText icon
+Label: "Bills"
+Active state: Purple background, purple icon
+Inactive state: Gray icon
+
+
+Settings Tab
+
+Icon: Gear/Settings icon
+Label: "Settings"
+Active state: Purple background, purple icon
+Inactive state: Gray icon
+
+
+
+Navigation Requirements:
+
+All tabs 44px minimum height
+Clear active/inactive states
+Smooth transitions when switching
+Persists across all screens
+
+
+🔧 Core Functionality Requirements
+Data Model (TypeScript Interfaces)
+typescriptinterface Bill {
+  id: string;
+  name: string;
+  amount: number;
+  dueDate: string; // ISO date string
+  isPaid: boolean;
+  isRecurring: boolean;
+  category?: string;
+  notes?: string;
+}
+
+interface Account {
+  balance: number;
+  lastUpdated: string;
+}
+
+interface Settings {
+  bufferAmount: number;
+  monthlyIncome: number;
+  paySchedule: 'weekly' | 'biweekly' | 'monthly';
+  reminderIntensity: 'gentle' | 'persistent';
+}
+Safe-to-Spend Calculation
+typescriptfunction calculateSafeToSpend(
+  accountBalance: number,
+  bills: Bill[],
+  bufferAmount: number
+): number {
+  // Get bills due in next 30 days that aren't paid
+  const today = new Date();
+  const thirtyDaysFromNow = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+  
+  const upcomingBillsTotal = bills
+    .filter(bill => {
+      const dueDate = new Date(bill.dueDate);
+      return !bill.isPaid && dueDate <= thirtyDaysFromNow && dueDate >= today;
+    })
+    .reduce((sum, bill) => sum + bill.amount, 0);
+  
+  return accountBalance - upcomingBillsTotal - bufferAmount;
+}
+IndexedDB Storage
+
+Store Name: 'buffr-db'
+Object Stores:
+
+'bills' (keyPath: 'id')
+'account' (single record with key 'current')
+'settings' (single record with key 'current')
+
+
+All CRUD operations must persist data
+Data must survive page refresh
+
+User Interactions
+Dashboard:
+
+✅ View Safe-to-Spend (auto-calculates)
+✅ View account balance and buffer
+✅ See upcoming bills
+✅ Click "Mark as Paid" → bill.isPaid = true, recalculate Safe-to-Spend
+✅ Navigate via bottom tabs
+
+Bills Screen:
+
+✅ View all bills sorted by due date
+✅ Click "+ Add Bill" → open modal
+✅ Fill form and click "Add Bill" → save to IndexedDB, close modal, refresh list
+✅ Click Edit icon → open modal with bill data
+✅ Update and click "Update Bill" → save changes to IndexedDB
+✅ Click Delete icon → confirm, remove from IndexedDB
+✅ Click "Mark as Paid" → update bill status
+
+Settings Screen:
+
+✅ Update account balance → save to IndexedDB, recalculate Safe-to-Spend
+✅ Drag buffer slider → update in real-time, save to IndexedDB, recalculate Safe-to-Spend
+✅ View app information
+
+Bottom Navigation:
+
+✅ Click any tab → switch view
+✅ Active tab highlighted (purple)
+✅ All tabs always accessible
+
+
+📐 Mobile-First Responsive Design
+Breakpoints
+cssMobile (default): 320px - 768px
+Tablet: 768px - 1024px (center content, max-width: 640px)
+Desktop: 1024px+ (center content, max-width: 768px)
+Layout Rules
+
+All content must be:
+
+Centered on screen
+Max-width: 640px on tablet/desktop
+Full-width on mobile with 16px horizontal padding
+Readable and accessible at 320px width
+
+
+Touch targets:
+
+Minimum 44x44px for ALL interactive elements
+Adequate spacing between clickable items (min 8px)
+
+
+Typography:
+
+Scale appropriately for screen size
+Large Safe-to-Spend number (48px+ on mobile)
+Readable body text (16px minimum)
+
+
+Cards:
+
+Rounded corners (12px)
+Soft shadows
+White background
+16px padding
+16px gap between cards
+
+
+
+
+🎨 Component Specifications
+Button Component
+typescript<Button 
+  variant="primary" | "secondary" | "success" | "danger"
+  size="sm" | "md" | "lg"
+  onClick={handleClick}
+>
+  Button Text
+</Button>
+Styles:
+
+Primary: Purple background, white text
+Secondary: Gray background, dark text
+Success: Green background, white text
+Danger: Amber background (NOT red), white text
+Large size: Min height 44px, padding 16px 24px
+Clear focus states (ring on focus)
+
+Card Component
+typescript<Card className="optional-classes">
+  {children}
+</Card>
+Styles:
+
+White background
+Rounded corners (12px)
+Shadow: soft, subtle
+Padding: 16px
+Hover state for clickable cards
+
+Input Component
+typescript<Input
+  label="Label Text"
+  type="text" | "number" | "date"
+  value={value}
+  onChange={handleChange}
+  placeholder="Placeholder"
+  required
+/>
+Styles:
+
+Clear label (above input)
+Rounded input (8px)
+Border on focus (purple)
+Error state (amber border, NOT red)
+Min height: 44px
+
+Modal Component
+typescript<Modal isOpen={isOpen} onClose={handleClose}>
+  {children}
+</Modal>
+Styles:
+
+Semi-transparent overlay (black, 50% opacity)
+White content card (centered)
+Rounded corners (16px)
+Max-width: 480px
+Close button (top-right X)
+Smooth fade-in animation
+
+
+🧪 Testing Requirements
+Before considering the app complete, verify:
+Functionality Tests
+
+ Add a bill → appears in list and on dashboard
+ Edit a bill → changes persist
+ Delete a bill → removed from everywhere
+ Mark bill as paid → disappears from upcoming, Safe-to-Spend updates
+ Update account balance → Safe-to-Spend recalculates
+ Adjust buffer slider → Safe-to-Spend updates in real-time
+ Navigate between tabs → state persists
+ Refresh page → all data persists (IndexedDB)
+
+Mobile Tests
+
+ Works at 320px width (iPhone SE)
+ Works at 375px width (iPhone 12)
+ Works at 768px width (iPad)
+ All buttons are tappable (44px min)
+ Text is readable (no tiny fonts)
+ No horizontal scroll
+ Bottom nav always visible and accessible
+
+Accessibility Tests
+
+ Tab through all interactive elements (keyboard nav)
+ All buttons have clear focus states
+ Form inputs have labels
+ Color contrast meets WCAG AA
+ No red used for errors/warnings (amber only)
+
+
+🚀 Implementation Instructions for Replit
+Step 1: Project Setup
+
+Create new Replit → Select "React TypeScript (Vite)" template
+Install dependencies:
+
+bashnpm install lucide-react date-fns idb
+npm install -D tailwindcss postcss autoprefixer
+npx tailwindcss init -p
+Step 2: Configure Tailwind
+Update tailwind.config.js with the purple/green color scheme provided above.
+Step 3: Project Structure
+Create this folder structure:
+src/
+├── components/
+│   └── ui/
+│       ├── Button.tsx
+│       ├── Card.tsx
+│       ├── Input.tsx
+│       └── Modal.tsx
+├── features/
+│   ├── dashboard/
+│   │   ├── Dashboard.tsx
+│   │   ├── SafeToSpend.tsx
+│   │   └── BillRadar.tsx
+│   ├── bills/
+│   │   ├── BillsList.tsx
+│   │   └── AddBillModal.tsx
+│   └── settings/
+│       └── Settings.tsx
+├── lib/
+│   ├── storage/
+│   │   └── db.ts
+│   └── calculations/
+│       └── safeToSpend.ts
+├── hooks/
+│   └── useAppData.ts
+├── types/
+│   └── index.ts
+├── App.tsx
+├── main.tsx
+└── index.css
+Step 4: Build Components in Order
+
+TypeScript types (types/index.ts)
+IndexedDB setup (lib/storage/db.ts)
+Safe-to-Spend calculation (lib/calculations/safeToSpend.ts)
+Custom hook (hooks/useAppData.ts)
+UI components (components/ui/*)
+Feature components (features/*)
+Main App with navigation (App.tsx)
+
+Step 5: Test Everything
+Go through the testing checklist above.
+Step 6: Deploy
+Click "Deploy" in Replit to get a public URL.
+
+✨ Success Criteria
+The app is complete when:
+✅ All 3 screens render correctly
+✅ All buttons and interactions work
+✅ Data persists across page refreshes
+✅ Mobile-responsive (320px to 768px+)
+✅ All touch targets are 44x44px minimum
+✅ Colors match design (purple/green, NO red)
+✅ Bottom navigation works on all screens
+✅ Safe-to-Spend calculation is accurate
+✅ Can add, edit, delete, and mark bills as paid
+✅ Buffer slider updates Safe-to-Spend in real-time
+✅ App is deployed and has a public URL
+
+🎯 Final Deliverable
+A fully functional, mobile-first Buffr app that:
+
+Looks like the Figma wireframes
+Works on all screen sizes
+Has all features from the PRD
+Is ADHD-friendly (encouraging, no shame)
+Is deployed and accessible via public URL
+
+Build this app completely and make it production-ready!
+
+💬 Important Notes
+
+Prioritize mobile: Design for 375px width first, then scale up
+No red colors: Use amber (#F59E0B) for warnings
+Big touch targets: Everything must be tappable (44px minimum)
+Gentle language: All copy should be encouraging, never judgmental
+Data persistence: Use IndexedDB, not localStorage
+Real-time updates: Safe-to-Spend should update immediately when data changes
+Smooth transitions: All screen changes should feel polished
+
+Build a production-quality app that people with ADHD will actually want to use! 🚀

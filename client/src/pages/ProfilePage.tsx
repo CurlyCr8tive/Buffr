@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { BottomNav } from "@/components/BottomNav";
 import { useAppData } from "@/lib/AppDataContext";
 import type { ThemeId } from "@/lib/db";
+import dathyImage from "@assets/Gemini_Generated_Image_d4i4apd4i4apd4i4_(2)_1770432646264.png";
 
 export function ProfilePage() {
   const { settings, updateSettings, setTheme } = useAppData();
@@ -58,37 +59,33 @@ export function ProfilePage() {
             )}
           </div>
 
-          <div className="rounded-2xl bg-[#f3e8ff] p-6 flex flex-col items-center relative">
+          <div className="rounded-2xl bg-[#f3e8ff] overflow-hidden relative">
             {!avatarUnlocked && (
-              <div className="absolute top-3 right-3">
+              <div className="absolute top-3 right-3 z-10">
                 <div className="flex items-center gap-1 bg-gray-800/70 text-white text-[10px] font-medium px-2 py-1 rounded-full">
                   <Lock size={10} />
                   <span>Locked</span>
                 </div>
               </div>
             )}
-            <div className={`w-32 h-32 rounded-2xl flex items-center justify-center mb-3 relative ${
-              avatarUnlocked ? 'bg-[#e9d4ff]' : 'bg-gray-200'
-            }`}>
-              <div className={`w-20 h-20 rounded-full flex items-center justify-center ${
-                avatarUnlocked ? 'bg-[#6B46C1]/20' : 'bg-gray-300/50'
-              }`}>
-                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke={avatarUnlocked ? "#22c55e" : "#9ca3af"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M11 20A7 7 0 0 1 9.8 6.9C15.5 4.9 17 3.5 19 1c1 2 2 4.5 2 8 0 5.5-4.78 11-10 11Z"/>
-                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
-                </svg>
-              </div>
-            </div>
-            <p className="font-semibold text-neutral-950 text-base">
-              {avatarUnlocked ? "Dathy" : "Meet Dathy"}
-            </p>
-            {!avatarUnlocked && (
-              <p className="text-xs text-gray-500 mt-1 text-center">
-                {settings.checkInStreak < 3
-                  ? `${3 - settings.checkInStreak} more daily check-ins to unlock customization!`
-                  : "Link your primary card to unlock!"}
+            <img
+              src={dathyImage}
+              alt="Meet Dathy - your budgeting companion"
+              className="w-full h-44 object-cover"
+              data-testid="img-dathy"
+            />
+            <div className="p-4 text-center">
+              <p className="font-bold text-neutral-950 text-lg">
+                {avatarUnlocked ? "Your Space, Your Way!" : "Meet Dathy"}
               </p>
-            )}
+              <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                {avatarUnlocked
+                  ? "Incredible work! You've shown amazing consistency with your finances. Customize your Buffr space and make it truly yours!"
+                  : settings.checkInStreak < 3
+                    ? `${3 - settings.checkInStreak} more daily check-ins to unlock customization!`
+                    : "Link your primary card to unlock!"}
+              </p>
+            </div>
           </div>
 
           {!avatarUnlocked && (

@@ -68,12 +68,6 @@ export function ProfilePage() {
                 </div>
               </div>
             )}
-            <img
-              src={dathyImage}
-              alt="Meet Dathy - your budgeting companion"
-              className="w-full h-44 object-cover"
-              data-testid="img-dathy"
-            />
             <div className="p-4 text-center">
               <p className="font-bold text-neutral-950 text-lg">
                 Your Space, Your Way!
@@ -82,6 +76,12 @@ export function ProfilePage() {
                 Amazing work! You've shown consistency with your finances. As a reward, unlock edit mode and truly make it your own!
               </p>
             </div>
+            <img
+              src={dathyImage}
+              alt="Meet Dathy - your budgeting companion"
+              className="w-full h-44 object-cover"
+              data-testid="img-dathy"
+            />
           </div>
 
           {!avatarUnlocked && (

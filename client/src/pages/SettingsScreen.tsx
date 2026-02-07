@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { BottomNav } from "@/components/BottomNav";
 import { useAppData } from "@/lib/AppDataContext";
 import type { PayFrequency } from "@/lib/db";
+import settingsIllustration from "@assets/settings-illustration.png";
 
 export function SettingsScreen() {
   const { settings, updateSettings, safeToSpend } = useAppData();
@@ -101,6 +102,23 @@ export function SettingsScreen() {
       </header>
 
       <main className="flex-1 px-4 space-y-3 pt-2">
+        <section className="bg-white rounded-2xl shadow-md overflow-hidden" data-testid="section-settings-hero">
+          <div className="flex items-center gap-4 p-4">
+            <img
+              src={settingsIllustration}
+              alt="Settings illustration"
+              className="w-24 h-24 object-cover rounded-xl"
+              data-testid="img-settings-illustration"
+            />
+            <div className="flex-1">
+              <h2 className="text-lg font-bold text-neutral-950">Your Money, Your Rules</h2>
+              <p className="text-xs text-neutral-500 mt-1 leading-relaxed">
+                Customize how Buffr works for you. Adjust your safety net, track your income, and set reminders that feel right.
+              </p>
+            </div>
+          </div>
+        </section>
+
         <section
           className="rounded-2xl p-5 shadow-md text-white"
           style={{ background: "linear-gradient(135deg, #2d0a4e 0%, #4a1a8a 100%)" }}

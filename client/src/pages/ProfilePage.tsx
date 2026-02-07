@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { BottomNav } from "@/components/BottomNav";
 import { useAppData } from "@/lib/AppDataContext";
 import type { ThemeId } from "@/lib/db";
-import dathyImage from "@assets/Gemini_Generated_Image_d4i4apd4i4apd4i4_(2)_1770432646264.png";
+import dathyImage from "@assets/Gemini_Generated_Image_d4i4apd4i4apd4i4_(2)_1770433217945.png";
 
 export function ProfilePage() {
   const { settings, updateSettings, setTheme } = useAppData();
@@ -76,14 +76,10 @@ export function ProfilePage() {
             />
             <div className="p-4 text-center">
               <p className="font-bold text-neutral-950 text-lg">
-                {avatarUnlocked ? "Your Space, Your Way!" : "Meet Dathy"}
+                Your Space, Your Way!
               </p>
               <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                {avatarUnlocked
-                  ? "Incredible work! You've shown amazing consistency with your finances. Customize your Buffr space and make it truly yours!"
-                  : settings.checkInStreak < 3
-                    ? `${3 - settings.checkInStreak} more daily check-ins to unlock customization!`
-                    : "Link your primary card to unlock!"}
+                Amazing work! You've shown consistency with your finances. As a reward, unlock edit mode and truly make it your own!
               </p>
             </div>
           </div>

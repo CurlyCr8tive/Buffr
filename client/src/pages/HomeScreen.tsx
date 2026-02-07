@@ -175,7 +175,7 @@ export function HomeScreen() {
           {cards.map((card, index) => (
             <div
               key={index}
-              className="min-w-[280px] snap-center rounded-2xl p-5 flex-shrink-0 bg-white/15 backdrop-blur-sm"
+              className="min-w-[280px] snap-center rounded-2xl p-5 flex-shrink-0 bg-white"
               data-testid={`card-spend-${index}`}
               onClick={() => setActiveCard(index)}
             >
@@ -185,9 +185,9 @@ export function HomeScreen() {
                     <Check size={14} color="white" strokeWidth={3} />
                   </div>
                 )}
-                <span className="text-white/80 text-sm font-medium">{card.label}</span>
+                <span className="text-neutral-600 text-sm font-medium">{card.label}</span>
               </div>
-              <p className="text-white text-4xl font-bold" data-testid={`text-amount-${index}`}>
+              <p className="text-neutral-950 text-4xl font-bold" data-testid={`text-amount-${index}`}>
                 {card.amount}
               </p>
             </div>

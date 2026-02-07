@@ -187,7 +187,7 @@ export function HomeScreen() {
           {cards.map((card, index) => (
             <button
               key={index}
-              className="min-w-[280px] snap-center rounded-2xl p-5 flex-shrink-0 bg-white text-left transition-transform active:scale-[0.98]"
+              className="min-w-[280px] snap-center rounded-2xl p-5 flex-shrink-0 bg-white text-left transition-transform active:scale-[0.98] shadow-md"
               data-testid={`card-spend-${index}`}
               onClick={() => {
                 setActiveCard(index);

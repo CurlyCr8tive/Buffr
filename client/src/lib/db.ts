@@ -19,20 +19,22 @@ export interface AppSettings {
 }
 
 const DB_NAME = 'buffr-db';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
 function getDB() {
   if (!dbPromise) {
     dbPromise = openDB(DB_NAME, DB_VERSION, {
-      upgrade(db) {
-        if (!db.objectStoreNames.contains('bills')) {
-          db.createObjectStore('bills', { keyPath: 'id' });
+      upgrade(db, oldVersion) {
+        if (db.objectStoreNames.contains('bills')) {
+          db.deleteObjectStore('bills');
         }
-        if (!db.objectStoreNames.contains('settings')) {
-          db.createObjectStore('settings');
+        if (db.objectStoreNames.contains('settings')) {
+          db.deleteObjectStore('settings');
         }
+        db.createObjectStore('bills', { keyPath: 'id' });
+        db.createObjectStore('settings');
       },
     });
   }

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BottomNav } from "@/components/BottomNav";
 import { useAppData } from "@/lib/AppDataContext";
-import { Home, Zap, CreditCard, DollarSign, Plus, ChevronRight, Check } from "lucide-react";
+import { Home, Zap, CreditCard, DollarSign, Plus, ChevronRight, Check, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -58,6 +58,7 @@ function SwipeableBillCard({
   const currentX = useRef(0);
   const isDragging = useRef(false);
   const isHorizontalSwipe = useRef<boolean | null>(null);
+  const didSwipe = useRef(false);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     startX.current = e.touches[0].clientX;
@@ -65,6 +66,7 @@ function SwipeableBillCard({
     currentX.current = isRevealed ? -REVEAL_WIDTH : 0;
     isDragging.current = true;
     isHorizontalSwipe.current = null;
+    didSwipe.current = false;
   }, [isRevealed]);
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
@@ -83,6 +85,7 @@ function SwipeableBillCard({
     if (!isHorizontalSwipe.current) return;
 
     e.preventDefault();
+    didSwipe.current = true;
 
     const newOffset = currentX.current + deltaX;
     const clamped = Math.max(-REVEAL_WIDTH, Math.min(0, newOffset));
@@ -182,6 +185,8 @@ function SwipeableBillCard({
         onClick={() => {
           if (isRevealed) {
             resetSwipe();
+          } else if (!didSwipe.current) {
+            onEdit();
           }
         }}
       >
@@ -219,12 +224,14 @@ export const BillsScreen = () => {
   const [formName, setFormName] = useState("");
   const [formAmount, setFormAmount] = useState("");
   const [formDate, setFormDate] = useState("");
+  const [formPaymentMethod, setFormPaymentMethod] = useState<'account' | 'credit-card'>('account');
 
   const openAddModal = () => {
     setEditingBill(null);
     setFormName("");
     setFormAmount("");
     setFormDate(new Date().toISOString().split('T')[0]);
+    setFormPaymentMethod('account');
     setModalOpen(true);
   };
 
@@ -233,6 +240,7 @@ export const BillsScreen = () => {
     setFormName(bill.name);
     setFormAmount(bill.amount.toString());
     setFormDate(bill.dueDate);
+    setFormPaymentMethod(bill.paymentMethod === 'credit-card' ? 'credit-card' : 'account');
     setModalOpen(true);
   };
 
@@ -251,6 +259,7 @@ export const BillsScreen = () => {
         amount,
         dueDate: formDate,
         iconType: editingBill.iconType || iconType,
+        paymentMethod: formPaymentMethod,
       });
     } else {
       await addBill({
@@ -259,6 +268,7 @@ export const BillsScreen = () => {
         dueDate: formDate,
         isPaid: false,
         iconType,
+        paymentMethod: formPaymentMethod,
       });
     }
     setModalOpen(false);
@@ -311,7 +321,7 @@ export const BillsScreen = () => {
           </div>
 
           <p className="text-sm text-[#6B7280] w-full -mt-2">
-            Swipe left on any unpaid bill to mark it as paid
+            Tap a bill to view details · Swipe left to mark as paid
           </p>
 
           {bills.length === 0 ? (
@@ -413,6 +423,51 @@ export const BillsScreen = () => {
                 data-testid="input-bill-date"
               />
             </div>
+            <div>
+              <label className="text-sm font-medium text-neutral-700 block mb-1">Payment Method</label>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFormPaymentMethod('account')}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                    formPaymentMethod === 'account'
+                      ? 'bg-[#6B46C1] text-white'
+                      : 'bg-gray-100 text-neutral-700'
+                  }`}
+                  data-testid="button-payment-account"
+                >
+                  <Home size={16} />
+                  Account
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormPaymentMethod('credit-card')}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                    formPaymentMethod === 'credit-card'
+                      ? 'bg-[#6B46C1] text-white'
+                      : 'bg-gray-100 text-neutral-700'
+                  }`}
+                  data-testid="button-payment-credit-card"
+                >
+                  <CreditCard size={16} />
+                  Credit Card
+                </button>
+              </div>
+            </div>
+            {editingBill && (
+              <Button
+                variant="outline"
+                className="w-full rounded-xl text-red-500 border-red-200 hover:bg-red-50"
+                onClick={async () => {
+                  await deleteBill(editingBill.id);
+                  setModalOpen(false);
+                }}
+                data-testid="button-delete-bill"
+              >
+                <Trash2 size={16} className="mr-1" />
+                Delete Bill
+              </Button>
+            )}
             <div className="flex gap-3 pt-2">
               <Button
                 variant="outline"

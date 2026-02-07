@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BottomNav } from "@/components/BottomNav";
 import { useAppData } from "@/lib/AppDataContext";
-import { Home, Zap, CreditCard, DollarSign, Plus, Pencil, Trash2, ChevronRight } from "lucide-react";
+import { Home, Zap, CreditCard, DollarSign, Plus, ChevronRight, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -28,12 +28,6 @@ function getBillIcon(iconType?: string, size: number = 22) {
   }
 }
 
-function getBillIconBg(iconType?: string) {
-  if (iconType === 'netflix') return 'bg-[#fb2c36]';
-  if (iconType === 'credit-card') return 'bg-gradient-to-r from-pink-200 to-orange-200';
-  return 'bg-[#e9d4ff]';
-}
-
 function deriveIconType(name: string): string {
   const lower = name.toLowerCase();
   if (lower.includes('rent') || lower.includes('mortgage') || lower.includes('housing')) return 'home';
@@ -43,8 +37,180 @@ function deriveIconType(name: string): string {
   return 'dollar';
 }
 
+const SWIPE_THRESHOLD = 60;
+const REVEAL_WIDTH = 100;
+
+function SwipeableBillCard({
+  bill,
+  overdue,
+  onMarkPaid,
+  onEdit,
+}: {
+  bill: Bill;
+  overdue: boolean;
+  onMarkPaid: () => void;
+  onEdit: () => void;
+}) {
+  const [offsetX, setOffsetX] = useState(0);
+  const [isRevealed, setIsRevealed] = useState(false);
+  const startX = useRef(0);
+  const startY = useRef(0);
+  const currentX = useRef(0);
+  const isDragging = useRef(false);
+  const isHorizontalSwipe = useRef<boolean | null>(null);
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    startX.current = e.touches[0].clientX;
+    startY.current = e.touches[0].clientY;
+    currentX.current = isRevealed ? -REVEAL_WIDTH : 0;
+    isDragging.current = true;
+    isHorizontalSwipe.current = null;
+  }, [isRevealed]);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (!isDragging.current) return;
+
+    const deltaX = e.touches[0].clientX - startX.current;
+    const deltaY = e.touches[0].clientY - startY.current;
+
+    if (isHorizontalSwipe.current === null) {
+      if (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8) {
+        isHorizontalSwipe.current = Math.abs(deltaX) > Math.abs(deltaY);
+      }
+      return;
+    }
+
+    if (!isHorizontalSwipe.current) return;
+
+    e.preventDefault();
+
+    const newOffset = currentX.current + deltaX;
+    const clamped = Math.max(-REVEAL_WIDTH, Math.min(0, newOffset));
+    setOffsetX(clamped);
+  }, []);
+
+  const handleTouchEnd = useCallback(() => {
+    isDragging.current = false;
+    isHorizontalSwipe.current = null;
+
+    if (offsetX < -SWIPE_THRESHOLD) {
+      setOffsetX(-REVEAL_WIDTH);
+      setIsRevealed(true);
+    } else {
+      setOffsetX(0);
+      setIsRevealed(false);
+    }
+  }, [offsetX]);
+
+  const handleMarkPaid = useCallback(() => {
+    setOffsetX(0);
+    setIsRevealed(false);
+    onMarkPaid();
+  }, [onMarkPaid]);
+
+  const resetSwipe = useCallback(() => {
+    setOffsetX(0);
+    setIsRevealed(false);
+  }, []);
+
+  const bgColor = bill.isPaid
+    ? 'bg-gray-100'
+    : overdue
+      ? 'bg-gradient-to-r from-pink-100 to-orange-100'
+      : 'bg-[#e9d4ff]';
+
+  const iconBg = bill.iconType === 'netflix'
+    ? 'bg-[#fb2c36]'
+    : bill.iconType === 'credit-card' && overdue
+      ? 'bg-gradient-to-r from-pink-300 to-orange-300'
+      : 'bg-[#e9d4ff]';
+
+  if (bill.isPaid) {
+    return (
+      <div
+        className={`w-full ${bgColor} rounded-2xl p-4 flex items-center justify-between gap-3`}
+        data-testid={`card-bill-${bill.id}`}
+        onClick={onEdit}
+      >
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <div className={`w-12 h-12 rounded-2xl ${iconBg} flex items-center justify-center flex-shrink-0 opacity-50`}>
+            {getBillIcon(bill.iconType)}
+          </div>
+          <div className="flex flex-col min-w-0">
+            <h3 className="font-medium text-neutral-950 text-base truncate line-through opacity-50">
+              {bill.name}
+            </h3>
+            <p className="text-sm text-[#354152] opacity-50">Paid</p>
+          </div>
+        </div>
+        <Badge className="bg-[#10B981] text-white border-0 no-default-hover-elevate no-default-active-elevate text-xs">
+          Paid
+        </Badge>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="w-full relative rounded-2xl overflow-hidden"
+      data-testid={`card-bill-${bill.id}`}
+    >
+      <div
+        className="absolute right-0 top-0 bottom-0 flex items-center justify-center rounded-r-2xl"
+        style={{ width: `${REVEAL_WIDTH}px` }}
+      >
+        <button
+          onClick={handleMarkPaid}
+          className="w-full h-full bg-[#10B981] flex flex-col items-center justify-center gap-1 rounded-r-2xl transition-colors active:bg-[#059669]"
+          data-testid={`button-mark-paid-${bill.id}`}
+        >
+          <Check size={22} color="white" strokeWidth={3} />
+          <span className="text-white text-xs font-semibold">Paid</span>
+        </button>
+      </div>
+
+      <div
+        className={`${bgColor} rounded-2xl p-4 flex items-center justify-between gap-3 relative z-10 transition-transform`}
+        style={{
+          transform: `translateX(${offsetX}px)`,
+          transitionDuration: isDragging.current ? '0ms' : '250ms',
+          transitionTimingFunction: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+        }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onClick={() => {
+          if (isRevealed) {
+            resetSwipe();
+          }
+        }}
+      >
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <div className={`w-12 h-12 rounded-2xl ${iconBg} flex items-center justify-center flex-shrink-0`}>
+            {getBillIcon(bill.iconType)}
+          </div>
+          <div className="flex flex-col min-w-0">
+            <h3 className="font-medium text-neutral-950 text-base truncate">
+              {bill.name}
+            </h3>
+            <p className="text-sm text-[#354152]">
+              {overdue ? "Overdue! Let's sort it." : "Upcoming bill"}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <span className="font-bold text-neutral-950 text-xl">
+            ${bill.amount.toLocaleString()}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export const BillsScreen = () => {
-  const { bills, upcomingBills, addBill, updateBill, deleteBill, markBillPaid } = useAppData();
+  const { bills, addBill, updateBill, deleteBill, markBillPaid } = useAppData();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingBill, setEditingBill] = useState<Bill | null>(null);
   const [formName, setFormName] = useState("");
@@ -95,10 +261,6 @@ export const BillsScreen = () => {
     setModalOpen(false);
   };
 
-  const handleDelete = async (id: string) => {
-    await deleteBill(id);
-  };
-
   const allBills = [...bills].sort(
     (a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
   );
@@ -124,13 +286,17 @@ export const BillsScreen = () => {
             </h1>
           </div>
 
+          <p className="text-sm text-[#6B7280] w-full -mt-2">
+            Swipe left on any unpaid bill to mark it as paid
+          </p>
+
           <div className="flex flex-col items-start gap-3 w-full">
             {allBills.length === 0 ? (
               <div className="text-center py-12 w-full">
                 <p className="text-gray-500 mb-4">No bills yet. Add your first bill to get started!</p>
                 <Button
                   onClick={openAddModal}
-                  className="bg-[#6B46C1] hover:bg-[#5a3aad] text-white rounded-xl"
+                  className="bg-[#6B46C1] text-white rounded-xl"
                   data-testid="button-add-first-bill"
                 >
                   <Plus size={18} className="mr-1" /> Add Bill
@@ -139,62 +305,14 @@ export const BillsScreen = () => {
             ) : (
               allBills.map((bill) => {
                 const overdue = !bill.isPaid && isOverdue(bill.dueDate);
-                const bgColor = bill.isPaid
-                  ? 'bg-gray-100'
-                  : overdue
-                    ? 'bg-gradient-to-r from-pink-100 to-orange-100'
-                    : 'bg-[#e9d4ff]';
-                const iconBg = bill.iconType === 'netflix' ? 'bg-[#fb2c36]' : bill.iconType === 'credit-card' && overdue ? 'bg-gradient-to-r from-pink-300 to-orange-300' : 'bg-[#e9d4ff]';
-
                 return (
-                  <div
+                  <SwipeableBillCard
                     key={bill.id}
-                    className={`w-full ${bgColor} rounded-2xl p-4 flex items-center justify-between gap-3`}
-                    data-testid={`card-bill-${bill.id}`}
-                  >
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <div className={`w-12 h-12 rounded-2xl ${iconBg} flex items-center justify-center flex-shrink-0`}>
-                        {getBillIcon(bill.iconType)}
-                      </div>
-                      <div className="flex flex-col min-w-0">
-                        <h3 className={`font-medium text-neutral-950 text-base truncate ${bill.isPaid ? 'line-through opacity-50' : ''}`}>
-                          {bill.name}
-                        </h3>
-                        <p className="text-sm text-[#354152]">
-                          {bill.isPaid
-                            ? 'Paid'
-                            : overdue
-                              ? "Overdue! Let's sort it."
-                              : `Upcoming bill`
-                          }
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      {!bill.isPaid ? (
-                        <div className="flex flex-col items-end gap-1">
-                          <span className="font-bold text-neutral-950 text-xl">
-                            ${bill.amount.toLocaleString()}
-                          </span>
-                          {overdue && (
-                            <Button
-                              onClick={() => markBillPaid(bill.id)}
-                              className="bg-[#4a5565] text-white rounded-xl text-xs"
-                              size="sm"
-                              data-testid={`button-mark-paid-${bill.id}`}
-                            >
-                              Mark as Paid
-                            </Button>
-                          )}
-                        </div>
-                      ) : (
-                        <Badge className="bg-[#10B981] text-white border-0 no-default-hover-elevate no-default-active-elevate text-xs">
-                          Paid
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
+                    bill={bill}
+                    overdue={overdue}
+                    onMarkPaid={() => markBillPaid(bill.id)}
+                    onEdit={() => openEditModal(bill)}
+                  />
                 );
               })
             )}
@@ -270,7 +388,7 @@ export const BillsScreen = () => {
                 Cancel
               </Button>
               <Button
-                className="flex-1 bg-[#6B46C1] hover:bg-[#5a3aad] text-white rounded-xl"
+                className="flex-1 bg-[#6B46C1] text-white rounded-xl"
                 onClick={handleSubmit}
                 data-testid="button-submit-bill"
               >

@@ -128,7 +128,7 @@ function SwipeableBillCard({
   if (bill.isPaid) {
     return (
       <div
-        className={`w-full ${bgColor} rounded-2xl p-4 flex items-center justify-between gap-3`}
+        className={`w-full ${bgColor} rounded-2xl p-4 flex items-center justify-between gap-3 shadow-md`}
         data-testid={`card-bill-${bill.id}`}
         onClick={onEdit}
       >
@@ -152,7 +152,7 @@ function SwipeableBillCard({
 
   return (
     <div
-      className="w-full relative rounded-2xl overflow-hidden"
+      className="w-full relative rounded-2xl overflow-hidden shadow-md"
       data-testid={`card-bill-${bill.id}`}
     >
       <div
@@ -355,7 +355,7 @@ export const BillsScreen = () => {
 
           <button
             onClick={openAddModal}
-            className="w-full bg-green-100 rounded-2xl p-4 flex items-center justify-between"
+            className="w-full bg-green-100 rounded-2xl p-4 flex items-center justify-between shadow-md"
             data-testid="card-add-bill"
           >
             <div className="flex items-center gap-3">

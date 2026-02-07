@@ -153,7 +153,7 @@ export function HomeScreen() {
 
   return (
     <div
-      className="flex flex-col min-h-screen max-w-[390px] mx-auto pb-20"
+      className="flex flex-col min-h-screen pb-20"
       style={{
         background: "linear-gradient(135deg, #a8d8b9 0%, #d4e8dc 25%, #f5f5f5 50%, #f5e6f0 75%, #d4a0c0 100%)",
       }}

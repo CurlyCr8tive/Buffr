@@ -13,6 +13,7 @@ export function SettingsScreen() {
   const [editingCard, setEditingCard] = useState(false);
   const [balanceInput, setBalanceInput] = useState("");
   const [cardInput, setCardInput] = useState("");
+  const [bufferTipOpen, setBufferTipOpen] = useState(false);
 
   const handleBufferChange = (value: number[]) => {
     updateSettings({ bufferAmount: value[0] });
@@ -52,8 +53,32 @@ export function SettingsScreen() {
         <section data-testid="section-buffer-amount">
           <div className="flex items-center justify-between mb-1">
             <h3 className="text-base font-semibold text-neutral-950">Buffer Amount</h3>
-            <div className="flex items-center gap-1">
-              <Info size={14} color="#99a1ae" />
+            <div className="flex items-center gap-1 relative">
+              <button
+                onClick={() => setBufferTipOpen(!bufferTipOpen)}
+                onMouseEnter={() => setBufferTipOpen(true)}
+                onMouseLeave={() => setBufferTipOpen(false)}
+                className="p-1 rounded-full transition-colors"
+                data-testid="button-buffer-info"
+                aria-label="What is a buffer?"
+              >
+                <Info size={14} color="#99a1ae" />
+              </button>
+              {bufferTipOpen && (
+                <div className="absolute right-0 top-8 z-50 w-64 rounded-xl bg-white shadow-lg border border-neutral-100 p-4">
+                  <div className="absolute -top-2 right-4 w-4 h-4 bg-white border-l border-t border-neutral-100 rotate-45" />
+                  <p className="text-sm font-semibold text-neutral-900 mb-1">What is a Buffer?</p>
+                  <p className="text-xs text-neutral-600 leading-relaxed mb-2">
+                    Your buffer is a safety cushion -- money you set aside so unexpected expenses don't throw off your budget.
+                  </p>
+                  <p className="text-xs text-neutral-600 leading-relaxed mb-2">
+                    We subtract it from your balance when calculating Safe-to-Spend, so you always have a little extra saved up.
+                  </p>
+                  <p className="text-xs text-amber-600 leading-relaxed">
+                    Tip: Start small (like $50) and increase over time. There's no wrong amount!
+                  </p>
+                </div>
+              )}
               <span className="text-2xl font-bold text-[#6B46C1]" data-testid="text-buffer-value">
                 ${settings.bufferAmount}
               </span>

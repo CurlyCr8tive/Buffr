@@ -230,7 +230,7 @@ export function HomeScreen() {
       </section>
 
       <section className="px-6 pt-6 flex-1">
-        <div className="bg-white rounded-3xl p-5 shadow-sm">
+        <div className="bg-white rounded-3xl p-5 shadow-md">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-neutral-950" data-testid="text-bill-radar">
               Bill Radar

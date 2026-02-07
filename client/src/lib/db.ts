@@ -18,7 +18,7 @@ export interface AppSettings {
 }
 
 const DB_NAME = 'buffr-db';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -67,7 +67,7 @@ const DEFAULT_BILLS: Bill[] = [
   {
     id: '3',
     name: 'Credit Card',
-    amount: 24.01,
+    amount: 32,
     dueDate: new Date(Date.now() - 1 * 86400000).toISOString().split('T')[0],
     isPaid: false,
     category: 'finance',
@@ -76,7 +76,7 @@ const DEFAULT_BILLS: Bill[] = [
   {
     id: '4',
     name: 'Netflix',
-    amount: 15.99,
+    amount: 7.99,
     dueDate: new Date(Date.now() + 12 * 86400000).toISOString().split('T')[0],
     isPaid: false,
     category: 'entertainment',

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { Link } from "wouter";
 import { Check, ChevronRight, Home, Zap, CreditCard, DollarSign, Calendar, Pencil, Trash2, ShieldCheck, User } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
@@ -67,6 +67,16 @@ function getBillIconSmall(iconType?: string) {
 export function HomeScreen() {
   const { safeToSpend, settings, bills, upcomingBills, loading, updateBill, deleteBill, markBillPaid } = useAppData();
   const [activeCard, setActiveCard] = useState(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const handleScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const scrollLeft = el.scrollLeft;
+    const cardWidth = el.firstElementChild?.clientWidth || 280;
+    const gap = 12;
+    const index = Math.round(scrollLeft / (cardWidth + gap));
+    setActiveCard(Math.min(Math.max(index, 0), 1));
+  }, []);
   const [selectedBill, setSelectedBill] = useState<Bill | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [breakdownOpen, setBreakdownOpen] = useState(false);
@@ -173,7 +183,7 @@ export function HomeScreen() {
       </header>
 
       <section className="px-6 pt-4">
-        <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-3">
+        <div ref={scrollRef} onScroll={handleScroll} className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-3">
           {cards.map((card, index) => (
             <button
               key={index}
@@ -211,7 +221,7 @@ export function HomeScreen() {
             <div
               key={dot}
               className={`w-2 h-2 rounded-full ${
-                dot === activeCard ? "bg-white" : "bg-white/40"
+                dot === activeCard ? "bg-[#6B46C1]" : "bg-white/50"
               }`}
               data-testid={`dot-indicator-${dot}`}
             />

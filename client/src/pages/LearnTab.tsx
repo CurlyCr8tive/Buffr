@@ -7,6 +7,16 @@ import {
   DialogContent,
 } from "@/components/ui/dialog";
 
+import imgAdhdTax from "@assets/Gemini_Generated_Image_ybti7cybti7cybti_(1)_1770431407874.png";
+import imgBudgeting from "@assets/Gemini_Generated_Image_3x4sd13x4sd13x4s_1770431407872.png";
+import img24Hour from "@assets/Gemini_Generated_Image_ybti7cybti7cybti_1770431416008.png";
+import imgAutomate from "@/assets/images/article-automate.png";
+import imgBuffer from "@/assets/images/article-buffer.png";
+import imgDopamine from "@/assets/images/article-dopamine.png";
+import imgWins from "@/assets/images/article-wins.png";
+import imgShame from "@/assets/images/article-shame.png";
+import imgRelationships from "@/assets/images/article-relationships.png";
+
 interface ArticleLink {
   label: string;
   url: string;
@@ -19,6 +29,7 @@ interface ArticleData {
   bgColor: string;
   icon: React.ReactNode;
   iconBg: string;
+  image: string;
   readTime: string;
   sections: {
     heading?: string;
@@ -36,6 +47,7 @@ const articles: ArticleData[] = [
     bgColor: "bg-gradient-to-br from-pink-300 to-rose-400",
     icon: <Wallet size={28} color="white" />,
     iconBg: "bg-rose-500/40",
+    image: imgAdhdTax,
     readTime: "4 min read",
     sections: [
       {
@@ -76,6 +88,7 @@ const articles: ArticleData[] = [
     bgColor: "bg-gradient-to-br from-teal-300 to-cyan-400",
     icon: <Brain size={28} color="white" />,
     iconBg: "bg-teal-500/40",
+    image: imgBudgeting,
     readTime: "5 min read",
     sections: [
       {
@@ -120,6 +133,7 @@ const articles: ArticleData[] = [
     bgColor: "bg-gradient-to-br from-purple-300 to-violet-400",
     icon: <Clock size={28} color="white" />,
     iconBg: "bg-violet-500/40",
+    image: img24Hour,
     readTime: "3 min read",
     sections: [
       {
@@ -159,6 +173,7 @@ const articles: ArticleData[] = [
     bgColor: "bg-gradient-to-br from-amber-300 to-orange-400",
     icon: <Sparkles size={28} color="white" />,
     iconBg: "bg-orange-500/40",
+    image: imgAutomate,
     readTime: "4 min read",
     sections: [
       {
@@ -198,6 +213,7 @@ const articles: ArticleData[] = [
     bgColor: "bg-gradient-to-br from-emerald-300 to-green-400",
     icon: <Shield size={28} color="white" />,
     iconBg: "bg-green-500/40",
+    image: imgBuffer,
     readTime: "4 min read",
     sections: [
       {
@@ -237,6 +253,7 @@ const articles: ArticleData[] = [
     bgColor: "bg-gradient-to-br from-sky-300 to-blue-400",
     icon: <Lightbulb size={28} color="white" />,
     iconBg: "bg-blue-500/40",
+    image: imgDopamine,
     readTime: "5 min read",
     sections: [
       {
@@ -276,6 +293,7 @@ const articles: ArticleData[] = [
     bgColor: "bg-gradient-to-br from-fuchsia-300 to-pink-400",
     icon: <TrendingUp size={28} color="white" />,
     iconBg: "bg-pink-500/40",
+    image: imgWins,
     readTime: "3 min read",
     sections: [
       {
@@ -315,6 +333,7 @@ const articles: ArticleData[] = [
     bgColor: "bg-gradient-to-br from-indigo-300 to-blue-400",
     icon: <Heart size={28} color="white" />,
     iconBg: "bg-indigo-500/40",
+    image: imgShame,
     readTime: "5 min read",
     sections: [
       {
@@ -354,6 +373,7 @@ const articles: ArticleData[] = [
     bgColor: "bg-gradient-to-br from-rose-300 to-red-400",
     icon: <Target size={28} color="white" />,
     iconBg: "bg-red-500/40",
+    image: imgRelationships,
     readTime: "4 min read",
     sections: [
       {
@@ -393,22 +413,34 @@ function ArticlePopup({ article, open, onClose }: { article: ArticleData; open: 
     <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
       <DialogContent className="max-w-[390px] p-0 rounded-2xl max-h-[85vh] overflow-hidden border-0 gap-0">
         <div className="flex flex-col max-h-[85vh]">
-          <div className={`relative ${article.bgColor} px-6 pt-8 pb-6 flex-shrink-0`}>
-            <button
-              onClick={onClose}
-              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/20 flex items-center justify-center"
-              data-testid={`button-close-article-${article.id}`}
-            >
-              <X size={18} color="white" />
-            </button>
-            <div className={`w-14 h-14 rounded-2xl ${article.iconBg} flex items-center justify-center mb-4`}>
-              {article.icon}
-            </div>
-            <h2 className="text-white text-xl font-bold leading-tight">{article.title}</h2>
-            <p className="text-white/80 text-sm mt-1">{article.subtitle}</p>
-            <div className="flex items-center gap-2 mt-3">
-              <BookOpen size={14} color="rgba(255,255,255,0.7)" />
-              <span className="text-white/70 text-xs font-medium">{article.readTime}</span>
+          <div className="relative flex-shrink-0">
+            <div className={`${article.bgColor} relative`}>
+              <img
+                src={article.image}
+                alt={article.title}
+                className="w-full h-52 object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+              <button
+                onClick={onClose}
+                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center z-10"
+                data-testid={`button-close-article-${article.id}`}
+              >
+                <X size={18} color="white" />
+              </button>
+              <div className="absolute bottom-4 left-5 right-5 z-10">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className={`w-8 h-8 rounded-lg ${article.iconBg} flex items-center justify-center`}>
+                    {article.icon}
+                  </div>
+                  <div className="flex items-center gap-1 bg-white/20 backdrop-blur-sm rounded-full px-2 py-0.5">
+                    <BookOpen size={10} color="white" />
+                    <span className="text-[10px] text-white font-medium">{article.readTime}</span>
+                  </div>
+                </div>
+                <h2 className="text-white text-xl font-bold leading-tight drop-shadow-md">{article.title}</h2>
+                <p className="text-white/90 text-sm mt-1 drop-shadow-sm">{article.subtitle}</p>
+              </div>
             </div>
           </div>
 
@@ -500,13 +532,16 @@ export function LearnTab() {
             className="w-full text-left rounded-2xl overflow-hidden border border-gray-100 shadow-md transition-transform active:scale-[0.98]"
             data-testid={`card-article-${article.id}`}
           >
-            <div className={`h-36 ${article.bgColor} flex items-center justify-center relative`}>
-              <div className={`w-16 h-16 rounded-2xl ${article.iconBg} flex items-center justify-center`}>
-                {article.icon}
-              </div>
-              <div className="absolute bottom-2 right-3 flex items-center gap-1 bg-black/15 rounded-full px-2 py-0.5">
-                <BookOpen size={10} color="rgba(255,255,255,0.8)" />
-                <span className="text-[10px] text-white/80 font-medium">{article.readTime}</span>
+            <div className="h-40 relative overflow-hidden">
+              <img
+                src={article.image}
+                alt={article.title}
+                className="w-full h-full object-cover"
+              />
+              <div className={`absolute inset-0 ${article.bgColor} opacity-20`} />
+              <div className="absolute bottom-2 right-3 flex items-center gap-1 bg-black/25 backdrop-blur-sm rounded-full px-2 py-0.5">
+                <BookOpen size={10} color="rgba(255,255,255,0.9)" />
+                <span className="text-[10px] text-white font-medium">{article.readTime}</span>
               </div>
             </div>
             <div className="p-4 bg-white">

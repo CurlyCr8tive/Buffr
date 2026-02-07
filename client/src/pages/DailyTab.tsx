@@ -51,7 +51,7 @@ export function DailyTab() {
 
       <main className="flex-1 overflow-y-auto px-6 space-y-6 pt-4">
         <div
-          className="rounded-2xl p-5"
+          className="rounded-2xl p-5 shadow-md"
           style={{ background: "linear-gradient(135deg, #1a0533 0%, #2d0a4e 50%, #5b1fa6 100%)" }}
           data-testid="card-forecast"
         >
@@ -104,12 +104,12 @@ export function DailyTab() {
           </div>
 
           {criticalBills.length === 0 ? (
-            <div className="rounded-2xl border border-gray-200 p-4 text-center">
+            <div className="rounded-2xl border border-gray-200 p-4 text-center shadow-md">
               <p className="text-sm text-gray-500">No bills due in the next 48 hours. Nice!</p>
             </div>
           ) : (
             criticalBills.map((bill) => (
-              <div key={bill.id} className="rounded-2xl border border-gray-200 p-4 mb-3">
+              <div key={bill.id} className="rounded-2xl border border-gray-200 p-4 mb-3 shadow-md">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-[#e9d4ff] flex items-center justify-center">
@@ -145,7 +145,7 @@ export function DailyTab() {
         </div>
 
         <div
-          className="rounded-2xl p-5"
+          className="rounded-2xl p-5 shadow-md"
           style={{ background: "linear-gradient(135deg, #2d0a4e 0%, #5b1fa6 100%)" }}
           data-testid="section-victory-vault"
         >
@@ -244,7 +244,7 @@ export function DailyTab() {
         </div>
 
         <div
-          className="rounded-2xl p-5"
+          className="rounded-2xl p-5 shadow-md"
           style={{ background: "linear-gradient(135deg, #f3e8ff 0%, #e9d4ff 100%)" }}
           data-testid="section-quick-win"
         >

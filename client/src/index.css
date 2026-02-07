@@ -197,8 +197,29 @@
   }
 }
 
+html,
+body,
+main,
+div {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+main::-webkit-scrollbar,
+div::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.purple-scrollbar {
+  scrollbar-width: thin !important;
+  scrollbar-color: #6B46C1 rgba(255, 255, 255, 0.3) !important;
+}
 .purple-scrollbar::-webkit-scrollbar {
-  height: 4px;
+  height: 4px !important;
+  display: block !important;
 }
 .purple-scrollbar::-webkit-scrollbar-track {
   background: rgba(255, 255, 255, 0.3);
@@ -207,8 +228,4 @@
 .purple-scrollbar::-webkit-scrollbar-thumb {
   background: #6B46C1;
   border-radius: 4px;
-}
-.purple-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: #6B46C1 rgba(255, 255, 255, 0.3);
 }

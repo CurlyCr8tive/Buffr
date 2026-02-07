@@ -51,7 +51,7 @@ export function LearnTab() {
         {articles.map((article) => (
           <div
             key={article.id}
-            className="rounded-2xl overflow-hidden border border-gray-100"
+            className="rounded-2xl overflow-hidden border border-gray-100 shadow-md"
             data-testid={`card-article-${article.id}`}
           >
             <div className={`h-40 ${article.bgColor} flex items-center justify-center`}>

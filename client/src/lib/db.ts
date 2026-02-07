@@ -11,7 +11,7 @@ export interface Bill {
   paymentMethod?: 'account' | 'credit-card';
 }
 
-export type ThemeId = 'forest' | 'sunset' | 'ocean';
+export type ThemeId = 'forest' | 'sunset' | 'ocean' | 'lavender' | 'midnight' | 'coral';
 
 export type PayFrequency = 'weekly' | 'biweekly' | 'monthly';
 

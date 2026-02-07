@@ -16,6 +16,9 @@ export function ProfilePage() {
     { id: "forest", label: "Forest", color: "bg-green-500", preview: "from-green-400 to-emerald-600" },
     { id: "sunset", label: "Sunset", color: "bg-orange-500", preview: "from-orange-400 to-red-500" },
     { id: "ocean", label: "Ocean", color: "bg-sky-500", preview: "from-sky-400 to-blue-600" },
+    { id: "lavender", label: "Lavender", color: "bg-violet-500", preview: "from-violet-400 to-purple-600" },
+    { id: "midnight", label: "Midnight", color: "bg-indigo-600", preview: "from-indigo-500 to-slate-800" },
+    { id: "coral", label: "Coral", color: "bg-rose-500", preview: "from-rose-400 to-pink-600" },
   ];
 
   const avatarUnlocked = settings.avatarUnlocked;
@@ -79,7 +82,7 @@ export function ProfilePage() {
             <img
               src={dathyImage}
               alt="Meet Dathy - your budgeting companion"
-              className="w-full h-44 object-cover"
+              className="w-full object-contain"
               data-testid="img-dathy"
             />
           </div>

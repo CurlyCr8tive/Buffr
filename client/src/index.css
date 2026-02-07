@@ -52,6 +52,39 @@
   --theme-bg-end: #dbeafe;
 }
 
+[data-theme="lavender"] {
+  --theme-primary: #7c3aed;
+  --theme-primary-light: #a78bfa;
+  --theme-gradient-start: #4c1d95;
+  --theme-gradient-end: #2e1065;
+  --theme-accent: #c084fc;
+  --theme-bg-start: #f5f3ff;
+  --theme-bg-mid: #ede9fe;
+  --theme-bg-end: #e9d5ff;
+}
+
+[data-theme="midnight"] {
+  --theme-primary: #6366f1;
+  --theme-primary-light: #818cf8;
+  --theme-gradient-start: #1e1b4b;
+  --theme-gradient-end: #0f172a;
+  --theme-accent: #a5b4fc;
+  --theme-bg-start: #e0e7ff;
+  --theme-bg-mid: #eef2ff;
+  --theme-bg-end: #c7d2fe;
+}
+
+[data-theme="coral"] {
+  --theme-primary: #e11d48;
+  --theme-primary-light: #fb7185;
+  --theme-gradient-start: #881337;
+  --theme-gradient-end: #4c0519;
+  --theme-accent: #fda4af;
+  --theme-bg-start: #fff1f2;
+  --theme-bg-mid: #ffe4e6;
+  --theme-bg-end: #fecdd3;
+}
+
 .animate-fade-in {
   animation: fade-in 1s var(--animation-delay, 0s) ease forwards;
 }

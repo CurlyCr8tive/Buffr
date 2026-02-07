@@ -13,6 +13,8 @@ export interface Bill {
 
 export type ThemeId = 'forest' | 'sunset' | 'ocean';
 
+export type PayFrequency = 'weekly' | 'biweekly' | 'monthly';
+
 export interface AppSettings {
   bufferAmount: number;
   accountBalance: number;
@@ -28,6 +30,10 @@ export interface AppSettings {
   seenAvatarUnlock: boolean;
   seenFullEditUnlock: boolean;
   primaryCardLinked: boolean;
+  monthlyIncome: number;
+  payFrequency: PayFrequency;
+  nextPayDate: string;
+  notifyBefore: number;
 }
 
 const DB_NAME = 'buffr-db';
@@ -86,6 +92,10 @@ const DEFAULT_SETTINGS: AppSettings = {
   seenAvatarUnlock: false,
   seenFullEditUnlock: false,
   primaryCardLinked: false,
+  monthlyIncome: 3200,
+  payFrequency: 'biweekly',
+  nextPayDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+  notifyBefore: 3,
 };
 
 const DEFAULT_BILLS: Bill[] = [

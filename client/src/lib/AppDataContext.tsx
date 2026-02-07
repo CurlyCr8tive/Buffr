@@ -50,6 +50,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     seenAvatarUnlock: false,
     seenFullEditUnlock: false,
     primaryCardLinked: false,
+    monthlyIncome: 3200,
+    payFrequency: 'biweekly',
+    nextPayDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    notifyBefore: 3,
   });
   const [loading, setLoading] = useState(true);
   const [pendingUnlock, setPendingUnlock] = useState<'avatar' | 'fullEdit' | null>(null);

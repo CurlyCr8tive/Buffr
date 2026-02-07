@@ -78,6 +78,11 @@ shared/
 - 2026-02-07: Changed home background to diagonal green-white-pink gradient
 - 2026-02-07: Updated default account balance to $2,240, bills adjusted for $300 Safe-to-Spend
 - 2026-02-07: Updated all screens to use live data from context
+- 2026-02-07: Redesigned Settings page with gradient background matching Home, alternating white/purple cards
+- 2026-02-07: Added Income & Pay Schedule section (monthly income, pay frequency, next payday)
+- 2026-02-07: Added Notifications section (reminder style, bill due alerts with days-before setting)
+- 2026-02-07: Added Your Progress stats (streak, on-time, bills paid) and Reset App Data option
+- 2026-02-07: Extended AppSettings with monthlyIncome, payFrequency, nextPayDate, notifyBefore fields
 
 ## Color Scheme
 - Primary Purple: #6B46C1 (#8b5cf6, #7c3aed variants)

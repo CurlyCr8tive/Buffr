@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Check, ChevronRight, Home, Zap, CreditCard, DollarSign, Calendar, Pencil, Trash2, ShieldCheck } from "lucide-react";
+import { Check, ChevronRight, Home, Zap, CreditCard, DollarSign, Calendar, Pencil, Trash2, ShieldCheck, User } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { useAppData } from "@/lib/AppDataContext";
 import { formatDistanceToNowStrict } from "date-fns";
@@ -164,10 +164,10 @@ export function HomeScreen() {
         </h1>
         <Link href="/profile">
           <button
-            className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center"
+            className="w-10 h-10 rounded-full bg-[#6B46C1] flex items-center justify-center border-2 border-white/40 shadow-md"
             data-testid="button-avatar"
           >
-            <span className="text-sm font-semibold text-white">A</span>
+            <User size={20} color="white" />
           </button>
         </Link>
       </header>

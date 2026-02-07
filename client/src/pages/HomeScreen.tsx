@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Check, ChevronRight, Home, Zap, CreditCard, DollarSign, Calendar, Pencil, Trash2 } from "lucide-react";
+import { Check, ChevronRight, Home, Zap, CreditCard, DollarSign, Calendar, Pencil, Trash2, ShieldCheck } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { useAppData } from "@/lib/AppDataContext";
 import { formatDistanceToNowStrict } from "date-fns";
@@ -70,6 +70,7 @@ export function HomeScreen() {
   const [selectedBill, setSelectedBill] = useState<Bill | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [breakdownOpen, setBreakdownOpen] = useState(false);
+  const [bufferInfoOpen, setBufferInfoOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [formName, setFormName] = useState("");
   const [formAmount, setFormAmount] = useState("");
@@ -181,6 +182,7 @@ export function HomeScreen() {
               onClick={() => {
                 setActiveCard(index);
                 if (index === 0) setBreakdownOpen(true);
+                if (index === 1) setBufferInfoOpen(true);
               }}
             >
               <div className="flex items-center gap-2 mb-2">
@@ -196,6 +198,9 @@ export function HomeScreen() {
               </p>
               {index === 0 && (
                 <p className="text-xs text-[#6B46C1] mt-2 font-medium">Tap to see breakdown</p>
+              )}
+              {index === 1 && (
+                <p className="text-xs text-[#6B46C1] mt-2 font-medium">Tap to learn more</p>
               )}
             </button>
           ))}
@@ -505,6 +510,66 @@ export function HomeScreen() {
                   })()} - ${settings.bufferAmount} = ${Math.round(safeToSpend).toLocaleString()}
                 </p>
               </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={bufferInfoOpen} onOpenChange={setBufferInfoOpen}>
+        <DialogContent className="max-w-[350px] rounded-2xl p-0 border-0">
+          <div className="p-6 flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#e9d4ff] flex items-center justify-center">
+                <ShieldCheck size={22} color="#6B46C1" />
+              </div>
+              <DialogTitle className="text-lg font-bold text-neutral-900">
+                What is a Buffer?
+              </DialogTitle>
+            </div>
+
+            <p className="text-sm text-neutral-600 leading-relaxed">
+              Your buffer is a safety cushion -- money you set aside so unexpected expenses don't throw off your budget.
+            </p>
+
+            <div className="rounded-xl bg-[#f3e8ff] p-4 flex flex-col gap-2">
+              <p className="text-sm font-semibold text-[#6B46C1]">Your current buffer</p>
+              <p className="text-2xl font-bold text-[#6B46C1]" data-testid="text-buffer-info-amount">
+                ${settings.bufferAmount}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <p className="text-xs font-medium text-neutral-500 uppercase tracking-wide">How it works</p>
+              <div className="flex items-start gap-3">
+                <div className="w-6 h-6 rounded-full bg-[#10B981] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span className="text-white text-xs font-bold">1</span>
+                </div>
+                <p className="text-sm text-neutral-600">
+                  We subtract your buffer from your available balance when calculating Safe-to-Spend.
+                </p>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-6 h-6 rounded-full bg-[#10B981] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span className="text-white text-xs font-bold">2</span>
+                </div>
+                <p className="text-sm text-neutral-600">
+                  This means you always have a little extra saved up, even if you spend your entire Safe-to-Spend amount.
+                </p>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-6 h-6 rounded-full bg-[#10B981] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span className="text-white text-xs font-bold">3</span>
+                </div>
+                <p className="text-sm text-neutral-600">
+                  You can adjust your buffer anytime in Settings. A bigger buffer means more peace of mind.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-amber-50 p-3 border border-amber-100">
+              <p className="text-xs text-amber-700 leading-relaxed">
+                Tip: Start with a small buffer (like $50) and increase it over time as you get comfortable. There's no wrong amount!
+              </p>
             </div>
           </div>
         </DialogContent>

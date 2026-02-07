@@ -196,3 +196,19 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
+
+.purple-scrollbar::-webkit-scrollbar {
+  height: 4px;
+}
+.purple-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+}
+.purple-scrollbar::-webkit-scrollbar-thumb {
+  background: #6B46C1;
+  border-radius: 4px;
+}
+.purple-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #6B46C1 rgba(255, 255, 255, 0.3);
+}

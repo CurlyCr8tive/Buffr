@@ -183,7 +183,7 @@ export function HomeScreen() {
       </header>
 
       <section className="px-6 pt-4">
-        <div ref={scrollRef} onScroll={handleScroll} className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-3">
+        <div ref={scrollRef} onScroll={handleScroll} className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3 purple-scrollbar">
           {cards.map((card, index) => (
             <button
               key={index}

@@ -153,7 +153,7 @@ export function HomeScreen() {
     <div
       className="flex flex-col min-h-screen max-w-[390px] mx-auto pb-20"
       style={{
-        background: "linear-gradient(180deg, #b8a9c9 0%, #c4a8d8 15%, #d4b5e6 30%, #c9a0d4 50%, #e8d5f5 70%, #f5f5f5 90%)",
+        background: "linear-gradient(180deg, #a8d8b9 0%, #d4e8dc 20%, #f5f5f5 45%, #f5e6f0 65%, #e8b4d0 85%, #d4a0c0 100%)",
       }}
     >
       <header className="flex items-center justify-between px-6 pt-4 pb-2">

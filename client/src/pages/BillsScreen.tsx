@@ -264,9 +264,16 @@ export const BillsScreen = () => {
     setModalOpen(false);
   };
 
-  const allBills = [...bills].sort(
-    (a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
-  );
+  const sortByDate = (a: Bill, b: Bill) =>
+    new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime();
+
+  const accountBills = bills
+    .filter((b) => b.paymentMethod !== 'credit-card')
+    .sort(sortByDate);
+
+  const creditCardBills = bills
+    .filter((b) => b.paymentMethod === 'credit-card')
+    .sort(sortByDate);
 
   const isOverdue = (dateStr: string) => {
     const due = new Date(dateStr);
@@ -275,6 +282,20 @@ export const BillsScreen = () => {
     today.setHours(0, 0, 0, 0);
     return due < today;
   };
+
+  const renderBillList = (billList: Bill[]) =>
+    billList.map((bill) => {
+      const overdue = !bill.isPaid && isOverdue(bill.dueDate);
+      return (
+        <SwipeableBillCard
+          key={bill.id}
+          bill={bill}
+          overdue={overdue}
+          onMarkPaid={() => markBillPaid(bill.id)}
+          onEdit={() => openEditModal(bill)}
+        />
+      );
+    });
 
   return (
     <div className="flex flex-col min-h-screen items-start bg-white max-w-[390px] mx-auto pb-20">
@@ -293,50 +314,61 @@ export const BillsScreen = () => {
             Swipe left on any unpaid bill to mark it as paid
           </p>
 
-          <div className="flex flex-col items-start gap-3 w-full">
-            {allBills.length === 0 ? (
-              <div className="text-center py-12 w-full">
-                <p className="text-gray-500 mb-4">No bills yet. Add your first bill to get started!</p>
-                <Button
-                  onClick={openAddModal}
-                  className="bg-[#6B46C1] text-white rounded-xl"
-                  data-testid="button-add-first-bill"
-                >
-                  <Plus size={18} className="mr-1" /> Add Bill
-                </Button>
-              </div>
-            ) : (
-              allBills.map((bill) => {
-                const overdue = !bill.isPaid && isOverdue(bill.dueDate);
-                return (
-                  <SwipeableBillCard
-                    key={bill.id}
-                    bill={bill}
-                    overdue={overdue}
-                    onMarkPaid={() => markBillPaid(bill.id)}
-                    onEdit={() => openEditModal(bill)}
-                  />
-                );
-              })
-            )}
+          {bills.length === 0 ? (
+            <div className="text-center py-12 w-full">
+              <p className="text-gray-500 mb-4">No bills yet. Add your first bill to get started!</p>
+              <Button
+                onClick={openAddModal}
+                className="bg-[#6B46C1] text-white rounded-xl"
+                data-testid="button-add-first-bill"
+              >
+                <Plus size={18} className="mr-1" /> Add Bill
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-5 w-full">
+              {accountBills.length > 0 && (
+                <div className="flex flex-col gap-3 w-full">
+                  <div className="flex items-center gap-2">
+                    <Home size={16} color="#6B46C1" />
+                    <h2 className="text-sm font-semibold text-neutral-700 uppercase tracking-wide" data-testid="text-section-account">
+                      Paid from Account
+                    </h2>
+                  </div>
+                  {renderBillList(accountBills)}
+                </div>
+              )}
 
-            <button
-              onClick={openAddModal}
-              className="w-full bg-green-100 rounded-2xl p-4 flex items-center justify-between"
-              data-testid="card-add-bill"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-green-200 flex items-center justify-center">
-                  <Plus size={22} color="#10B981" />
+              {creditCardBills.length > 0 && (
+                <div className="flex flex-col gap-3 w-full">
+                  <div className="flex items-center gap-2">
+                    <CreditCard size={16} color="#6B46C1" />
+                    <h2 className="text-sm font-semibold text-neutral-700 uppercase tracking-wide" data-testid="text-section-credit-card">
+                      Paid by Credit Card
+                    </h2>
+                  </div>
+                  {renderBillList(creditCardBills)}
                 </div>
-                <div className="text-left">
-                  <h3 className="font-medium text-neutral-950 text-base">Add Bill</h3>
-                  <p className="text-sm text-[#354152]">Add a bill and your get ahead.</p>
-                </div>
+              )}
+            </div>
+          )}
+
+          <button
+            onClick={openAddModal}
+            className="w-full bg-green-100 rounded-2xl p-4 flex items-center justify-between"
+            data-testid="card-add-bill"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-green-200 flex items-center justify-center">
+                <Plus size={22} color="#10B981" />
               </div>
-              <ChevronRight size={20} color="#6B7280" />
-            </button>
-          </div>
+              <div className="text-left">
+                <h3 className="font-medium text-neutral-950 text-base">Add Bill</h3>
+                <p className="text-sm text-[#354152]">Add a bill and your get ahead.</p>
+              </div>
+            </div>
+            <ChevronRight size={20} color="#6B7280" />
+          </button>
         </div>
       </main>
 

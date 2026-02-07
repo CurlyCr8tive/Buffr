@@ -417,47 +417,73 @@ export function HomeScreen() {
                 </span>
               </div>
 
-              <div className="border-t border-neutral-100 pt-3">
-                <p className="text-xs font-medium text-neutral-500 uppercase tracking-wide mb-2">Unpaid Bills (next 30 days)</p>
-                {(() => {
-                  const today = new Date();
-                  today.setHours(0, 0, 0, 0);
-                  const thirtyDays = new Date(today.getTime() + 30 * 86400000);
-                  const unpaidBills = bills.filter((b) => {
-                    const due = new Date(b.dueDate);
-                    return !b.isPaid && due <= thirtyDays;
-                  });
-                  const totalBills = unpaidBills.reduce((s, b) => s + b.amount, 0);
+              {(() => {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const thirtyDays = new Date(today.getTime() + 30 * 86400000);
+                const unpaidBills = bills.filter((b) => {
+                  const due = new Date(b.dueDate);
+                  return !b.isPaid && due <= thirtyDays;
+                });
+                const accountBills = unpaidBills.filter((b) => b.paymentMethod !== 'credit-card');
+                const ccBills = unpaidBills.filter((b) => b.paymentMethod === 'credit-card');
+                const totalBills = unpaidBills.reduce((s, b) => s + b.amount, 0);
+                const accountTotal = accountBills.reduce((s, b) => s + b.amount, 0);
+                const ccTotal = ccBills.reduce((s, b) => s + b.amount, 0);
 
-                  return (
-                    <>
-                      {unpaidBills.length === 0 ? (
-                        <p className="text-sm text-neutral-400 italic">No upcoming bills</p>
-                      ) : (
-                        unpaidBills.map((bill) => (
-                          <div key={bill.id} className="flex items-center justify-between py-1">
-                            <div className="flex items-center gap-2">
-                              <div className={`w-6 h-6 rounded-md flex items-center justify-center ${bill.iconType === 'netflix' ? 'bg-[#fb2c36]' : 'bg-[#e9d4ff]'}`}>
-                                {getBillIconSmall(bill.iconType)}
-                              </div>
-                              <span className="text-sm text-neutral-700">{bill.name}</span>
-                            </div>
-                            <span className="text-sm font-medium text-red-500">
-                              -${bill.amount.toLocaleString()}
-                            </span>
-                          </div>
-                        ))
-                      )}
-                      <div className="flex items-center justify-between pt-2 border-t border-neutral-100">
-                        <span className="text-sm text-neutral-600 font-medium">Total Bills</span>
-                        <span className="text-sm font-semibold text-red-500">
-                          -${totalBills.toLocaleString()}
-                        </span>
+                const renderBillRow = (bill: typeof unpaidBills[0]) => (
+                  <div key={bill.id} className="flex items-center justify-between py-1">
+                    <div className="flex items-center gap-2">
+                      <div className={`w-6 h-6 rounded-md flex items-center justify-center ${bill.iconType === 'netflix' ? 'bg-[#fb2c36]' : 'bg-[#e9d4ff]'}`}>
+                        {getBillIconSmall(bill.iconType)}
                       </div>
-                    </>
-                  );
-                })()}
-              </div>
+                      <span className="text-sm text-neutral-700">{bill.name}</span>
+                    </div>
+                    <span className="text-sm font-medium text-red-500">
+                      -${bill.amount.toLocaleString()}
+                    </span>
+                  </div>
+                );
+
+                return (
+                  <>
+                    {accountBills.length > 0 && (
+                      <div className="border-t border-neutral-100 pt-3">
+                        <p className="text-xs font-medium text-neutral-500 uppercase tracking-wide mb-2">From Account</p>
+                        {accountBills.map(renderBillRow)}
+                        <div className="flex items-center justify-between pt-1">
+                          <span className="text-xs text-neutral-400">Subtotal</span>
+                          <span className="text-xs font-medium text-red-400">-${accountTotal.toLocaleString()}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {ccBills.length > 0 && (
+                      <div className="border-t border-neutral-100 pt-3">
+                        <p className="text-xs font-medium text-neutral-500 uppercase tracking-wide mb-2">Via Credit Card</p>
+                        {ccBills.map(renderBillRow)}
+                        <div className="flex items-center justify-between pt-1">
+                          <span className="text-xs text-neutral-400">Subtotal</span>
+                          <span className="text-xs font-medium text-red-400">-${ccTotal.toLocaleString()}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {unpaidBills.length === 0 && (
+                      <div className="border-t border-neutral-100 pt-3">
+                        <p className="text-sm text-neutral-400 italic">No upcoming bills</p>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between pt-2 border-t border-neutral-100">
+                      <span className="text-sm text-neutral-600 font-medium">Total Bills</span>
+                      <span className="text-sm font-semibold text-red-500">
+                        -${totalBills.toLocaleString()}
+                      </span>
+                    </div>
+                  </>
+                );
+              })()}
 
               <div className="flex items-center justify-between pt-2 border-t border-neutral-100">
                 <span className="text-sm text-neutral-600">Buffer Amount</span>

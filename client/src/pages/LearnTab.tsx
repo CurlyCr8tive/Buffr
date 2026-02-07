@@ -39,7 +39,7 @@ export function LearnTab() {
             </button>
           </Link>
           <button
-            className="text-sm font-semibold text-[#ac46ff] border-b-2 border-[#ac46ff] pb-1"
+            className="text-sm font-semibold text-[#6B46C1] border-b-2 border-[#6B46C1] pb-1"
             data-testid="tab-learn"
           >
             Learn

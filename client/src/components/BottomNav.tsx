@@ -34,12 +34,12 @@ export function BottomNav({ activeOverride }: { activeOverride?: string }) {
               >
                 <item.icon
                   size={24}
-                  color={active ? "#ac46ff" : "#99a1ae"}
+                  color={active ? "#6B46C1" : "#99a1ae"}
                   strokeWidth={active ? 2.5 : 2}
                 />
                 <span
                   className="text-xs font-medium"
-                  style={{ color: active ? "#ac46ff" : "#99a1ae" }}
+                  style={{ color: active ? "#6B46C1" : "#99a1ae" }}
                 >
                   {item.label}
                 </span>

@@ -1,148 +1,285 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { BottomNav } from "@/components/BottomNav";
+import { useAppData } from "@/lib/AppDataContext";
+import { Home, Zap, CreditCard, DollarSign, Plus, Pencil, Trash2, ChevronRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import type { Bill } from "@/lib/db";
 
-const billsData = [
-  {
-    id: 1,
-    icon: "/figmaAssets/container-2.svg",
-    title: "Rent",
-    subtitle: "Upcoming bill • 1",
-    amount: "$1200",
-    bgColor: "bg-[#e9d4ff]",
-  },
-  {
-    id: 2,
-    icon: "/figmaAssets/container.svg",
-    title: "Utilities",
-    subtitle: "Upcoming bill • 2",
-    amount: "$7.55",
-    bgColor: "bg-[#e9d4ff]",
-  },
-  {
-    id: 4,
-    icon: null,
-    iconLetter: "N",
-    iconBg: "bg-[#fb2c36]",
-    title: "Netflix",
-    subtitle: "Upcoming bill • 3",
-    amount: "$15.99",
-    bgColor: "bg-[#e9d4ff]",
-  },
-];
+function getBillIcon(iconType?: string, size: number = 22) {
+  switch (iconType) {
+    case 'home':
+      return <Home size={size} color="#6B46C1" />;
+    case 'zap':
+      return <Zap size={size} color="#6B46C1" />;
+    case 'credit-card':
+      return <CreditCard size={size} color="#6B46C1" />;
+    case 'netflix':
+      return <span className="text-white font-bold text-xl">N</span>;
+    default:
+      return <DollarSign size={size} color="#6B46C1" />;
+  }
+}
 
-export const BillsScreen = (): JSX.Element => {
+function getBillIconBg(iconType?: string) {
+  if (iconType === 'netflix') return 'bg-[#fb2c36]';
+  if (iconType === 'credit-card') return 'bg-gradient-to-r from-pink-200 to-orange-200';
+  return 'bg-[#e9d4ff]';
+}
+
+function deriveIconType(name: string): string {
+  const lower = name.toLowerCase();
+  if (lower.includes('rent') || lower.includes('mortgage') || lower.includes('housing')) return 'home';
+  if (lower.includes('electric') || lower.includes('utilit') || lower.includes('water') || lower.includes('gas')) return 'zap';
+  if (lower.includes('credit') || lower.includes('card') || lower.includes('loan')) return 'credit-card';
+  if (lower.includes('netflix') || lower.includes('hulu') || lower.includes('disney') || lower.includes('streaming')) return 'netflix';
+  return 'dollar';
+}
+
+export const BillsScreen = () => {
+  const { bills, upcomingBills, addBill, updateBill, deleteBill, markBillPaid } = useAppData();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingBill, setEditingBill] = useState<Bill | null>(null);
+  const [formName, setFormName] = useState("");
+  const [formAmount, setFormAmount] = useState("");
+  const [formDate, setFormDate] = useState("");
+
+  const openAddModal = () => {
+    setEditingBill(null);
+    setFormName("");
+    setFormAmount("");
+    setFormDate(new Date().toISOString().split('T')[0]);
+    setModalOpen(true);
+  };
+
+  const openEditModal = (bill: Bill) => {
+    setEditingBill(bill);
+    setFormName(bill.name);
+    setFormAmount(bill.amount.toString());
+    setFormDate(bill.dueDate);
+    setModalOpen(true);
+  };
+
+  const handleSubmit = async () => {
+    if (!formName.trim() || !formAmount || !formDate) return;
+    const amount = parseFloat(formAmount);
+    if (isNaN(amount) || amount <= 0) return;
+
+    const name = formName.trim();
+    const iconType = deriveIconType(name);
+
+    if (editingBill) {
+      await updateBill({
+        ...editingBill,
+        name,
+        amount,
+        dueDate: formDate,
+        iconType: editingBill.iconType || iconType,
+      });
+    } else {
+      await addBill({
+        name,
+        amount,
+        dueDate: formDate,
+        isPaid: false,
+        iconType,
+      });
+    }
+    setModalOpen(false);
+  };
+
+  const handleDelete = async (id: string) => {
+    await deleteBill(id);
+  };
+
+  const allBills = [...bills].sort(
+    (a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
+  );
+
+  const isOverdue = (dateStr: string) => {
+    const due = new Date(dateStr);
+    due.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return due < today;
+  };
+
   return (
     <div className="flex flex-col min-h-screen items-start bg-white max-w-[390px] mx-auto pb-20">
       <main className="flex flex-col w-full items-start flex-1 grow">
-        <div className="flex flex-col items-center justify-end gap-6 px-6 py-4 w-full">
-          <h1
-            className="font-bold text-neutral-950 text-3xl tracking-[0.40px] leading-9 w-full"
-            data-testid="text-bills-title"
-          >
-            Upcoming bills
-          </h1>
+        <div className="flex flex-col items-center gap-4 px-6 py-4 w-full">
+          <div className="flex items-center justify-between w-full">
+            <h1
+              className="font-bold text-neutral-950 text-2xl"
+              data-testid="text-bills-title"
+            >
+              Upcoming bills
+            </h1>
+          </div>
 
           <div className="flex flex-col items-start gap-3 w-full">
-            {billsData.map((bill) => (
-              <Card
-                key={bill.id}
-                className={`w-full ${bill.bgColor} border-0 rounded-2xl`}
-                data-testid={`card-bill-${bill.id}`}
-              >
-                <CardContent className="flex h-20 items-center justify-between p-4">
-                  <div className="flex items-center gap-4">
-                    {bill.icon ? (
-                      <img
-                        className="w-12 h-12"
-                        alt={`${bill.title} icon`}
-                        src={bill.icon}
-                      />
-                    ) : (
-                      <div
-                        className={`flex w-12 h-12 items-center justify-center ${bill.iconBg} rounded-[14px]`}
-                      >
-                        <span className="font-bold text-white text-xl text-center tracking-[-0.45px] leading-7">
-                          {bill.iconLetter}
-                        </span>
+            {allBills.length === 0 ? (
+              <div className="text-center py-12 w-full">
+                <p className="text-gray-500 mb-4">No bills yet. Add your first bill to get started!</p>
+                <Button
+                  onClick={openAddModal}
+                  className="bg-[#6B46C1] hover:bg-[#5a3aad] text-white rounded-xl"
+                  data-testid="button-add-first-bill"
+                >
+                  <Plus size={18} className="mr-1" /> Add Bill
+                </Button>
+              </div>
+            ) : (
+              allBills.map((bill) => {
+                const overdue = !bill.isPaid && isOverdue(bill.dueDate);
+                const bgColor = bill.isPaid
+                  ? 'bg-gray-100'
+                  : overdue
+                    ? 'bg-gradient-to-r from-pink-100 to-orange-100'
+                    : 'bg-[#e9d4ff]';
+                const iconBg = bill.iconType === 'netflix' ? 'bg-[#fb2c36]' : bill.iconType === 'credit-card' && overdue ? 'bg-gradient-to-r from-pink-300 to-orange-300' : 'bg-[#e9d4ff]';
+
+                return (
+                  <div
+                    key={bill.id}
+                    className={`w-full ${bgColor} rounded-2xl p-4 flex items-center justify-between gap-3`}
+                    data-testid={`card-bill-${bill.id}`}
+                  >
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <div className={`w-12 h-12 rounded-2xl ${iconBg} flex items-center justify-center flex-shrink-0`}>
+                        {getBillIcon(bill.iconType)}
                       </div>
-                    )}
-                    <div className="flex flex-col">
-                      <h3 className="font-normal text-neutral-950 text-lg tracking-[-0.44px] leading-7">
-                        {bill.title}
-                      </h3>
-                      <p className="font-medium text-[#354152] text-sm tracking-[-0.15px] leading-5">
-                        {bill.subtitle}
-                      </p>
+                      <div className="flex flex-col min-w-0">
+                        <h3 className={`font-medium text-neutral-950 text-base truncate ${bill.isPaid ? 'line-through opacity-50' : ''}`}>
+                          {bill.name}
+                        </h3>
+                        <p className="text-sm text-[#354152]">
+                          {bill.isPaid
+                            ? 'Paid'
+                            : overdue
+                              ? "Overdue! Let's sort it."
+                              : `Upcoming bill`
+                          }
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      {!bill.isPaid ? (
+                        <div className="flex flex-col items-end gap-1">
+                          <span className="font-bold text-neutral-950 text-xl">
+                            ${bill.amount.toLocaleString()}
+                          </span>
+                          {overdue && (
+                            <Button
+                              onClick={() => markBillPaid(bill.id)}
+                              className="bg-[#4a5565] text-white rounded-xl text-xs"
+                              size="sm"
+                              data-testid={`button-mark-paid-${bill.id}`}
+                            >
+                              Mark as Paid
+                            </Button>
+                          )}
+                        </div>
+                      ) : (
+                        <Badge className="bg-[#10B981] text-white border-0 no-default-hover-elevate no-default-active-elevate text-xs">
+                          Paid
+                        </Badge>
+                      )}
                     </div>
                   </div>
-                  <span className="font-bold text-neutral-950 text-xl text-center tracking-[-0.45px] leading-7">
-                    {bill.amount}
-                  </span>
-                </CardContent>
-              </Card>
-            ))}
+                );
+              })
+            )}
 
-            <div className="flex w-full gap-3">
-              <Card className="flex-1 border-0 rounded-2xl bg-[linear-gradient(90deg,rgba(252,206,232,1)_0%,rgba(255,214,167,1)_100%)]">
-                <CardContent className="flex items-start gap-2.5 p-4">
-                  <div className="flex flex-col gap-1 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <img
-                        className="w-5 h-5"
-                        alt="Credit card icon"
-                        src="/figmaAssets/icon-5.svg"
-                      />
-                      <h3 className="font-normal text-neutral-950 text-lg tracking-[-0.44px] leading-7">
-                        Credit Card
-                      </h3>
-                    </div>
-                    <p className="font-normal text-[#354152] text-sm tracking-[-0.15px] leading-5">
-                      Overdue? Let's sort it.
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-              <Button
-                className="h-auto bg-[#4a5565] hover:bg-[#4a5565]/90 rounded-[14px] px-3 py-[18px]"
-                data-testid="button-mark-paid"
-              >
-                <span className="font-bold text-white text-base text-center tracking-[-0.31px] leading-6">
-                  Mark as Paid
-                </span>
-              </Button>
-            </div>
-
-            <Card
-              className="w-full bg-green-100 border-0 rounded-2xl"
+            <button
+              onClick={openAddModal}
+              className="w-full bg-green-100 rounded-2xl p-4 flex items-center justify-between"
               data-testid="card-add-bill"
             >
-              <CardContent className="flex h-[100px] items-center justify-between p-4">
-                <div className="flex items-center gap-4">
-                  <img
-                    className="w-[39.77px] h-12"
-                    alt="Add bill icon"
-                    src="/figmaAssets/container-1.svg"
-                  />
-                  <div className="flex flex-col">
-                    <h3 className="font-normal text-neutral-950 text-lg tracking-[-0.44px] leading-7">
-                      Add Bill
-                    </h3>
-                    <p className="font-medium text-[#354152] text-sm tracking-[-0.15px] leading-5">
-                      Add a bill and your get ahead.
-                    </p>
-                  </div>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-green-200 flex items-center justify-center">
+                  <Plus size={22} color="#10B981" />
                 </div>
-                <img
-                  className="w-[20.08px] h-6"
-                  alt="Arrow icon"
-                  src="/figmaAssets/icon-2.svg"
-                />
-              </CardContent>
-            </Card>
+                <div className="text-left">
+                  <h3 className="font-medium text-neutral-950 text-base">Add Bill</h3>
+                  <p className="text-sm text-[#354152]">Add a bill and your get ahead.</p>
+                </div>
+              </div>
+              <ChevronRight size={20} color="#6B7280" />
+            </button>
           </div>
         </div>
       </main>
+
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-[360px] rounded-2xl">
+          <DialogHeader>
+            <DialogTitle data-testid="text-modal-title">
+              {editingBill ? "Edit Bill" : "Add Bill"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-2">
+            <div>
+              <label className="text-sm font-medium text-neutral-700 block mb-1">Bill Name</label>
+              <Input
+                value={formName}
+                onChange={(e) => setFormName(e.target.value)}
+                placeholder="e.g., Rent, Netflix"
+                className="rounded-xl"
+                data-testid="input-bill-name"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-neutral-700 block mb-1">Amount</label>
+              <Input
+                type="number"
+                value={formAmount}
+                onChange={(e) => setFormAmount(e.target.value)}
+                placeholder="0.00"
+                step="0.01"
+                min="0"
+                className="rounded-xl"
+                data-testid="input-bill-amount"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-neutral-700 block mb-1">Due Date</label>
+              <Input
+                type="date"
+                value={formDate}
+                onChange={(e) => setFormDate(e.target.value)}
+                className="rounded-xl"
+                data-testid="input-bill-date"
+              />
+            </div>
+            <div className="flex gap-3 pt-2">
+              <Button
+                variant="outline"
+                className="flex-1 rounded-xl"
+                onClick={() => setModalOpen(false)}
+                data-testid="button-cancel"
+              >
+                Cancel
+              </Button>
+              <Button
+                className="flex-1 bg-[#6B46C1] hover:bg-[#5a3aad] text-white rounded-xl"
+                onClick={handleSubmit}
+                data-testid="button-submit-bill"
+              >
+                {editingBill ? "Update Bill" : "Add Bill"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <BottomNav />
     </div>
